@@ -3,7 +3,6 @@
 #ifndef WORLD_FUNC
 #define WORLD_FUNC
 
-#include "milestone_1.h"
 #include "generic_list.h"
 
 typedef struct {

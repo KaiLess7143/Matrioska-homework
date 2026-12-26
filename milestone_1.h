@@ -64,3 +64,13 @@ char run_info(input_data_t *input_data, generic_list_t *news_list);
 char run_probe(input_data_t *input_data, world_t *WORLD);
 
 #endif
+
+#ifndef SHOW_FUNC
+#define SHOW_FUNC
+
+#include "print_func.h"
+#include "world_impl.h"
+
+char run_show(input_data_t *input_data, world_t *WORLD);
+
+#endif

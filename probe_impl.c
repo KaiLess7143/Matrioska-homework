@@ -12,7 +12,7 @@ char run_probe(input_data_t *input_data, world_t *WORLD)
 		// No world
 		print_no_world();
 		free_input_data(input_data);
-		return '0';
+		return '2'; // 2 cuz its consider to be an error
 	}
 
 	// check if the coord are in frame

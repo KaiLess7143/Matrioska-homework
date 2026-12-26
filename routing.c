@@ -36,6 +36,7 @@ char route_and_run_command_by_name(input_data_t *data, dependencies_t *DEP)
 	} else if (strcmp(data->name, "WORLD") == 0) {
 		return_value = run_world(data, DEP->lists[0], DEP->WORLD);
 	} else if (strcmp(data->name, "SHOW") == 0) {
+		return_value = run_show(data, DEP->WORLD);
 	} else if (strcmp(data->name, "RENDER") == 0) {
 	} else if (strcmp(data->name, "SAVE") == 0) {
 	} else if (strcmp(data->name, "LOAD") == 0) {

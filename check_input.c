@@ -12,6 +12,7 @@ static char rect(input_data_t *T);
 static char info(input_data_t *T);
 static char world(input_data_t *T);
 static char probe(input_data_t *T);
+static char show(input_data_t *T);
 static void change_from_string_to_long_in_param_list(void **p, long value);
 static char name_regex(const char *text);
 static char number_regex(const char *text);
@@ -44,6 +45,7 @@ char check_if_params_are_correct(input_data_t *T)
 	} else if (strcmp(T->name, "WORLD") == 0) {
 		return world(T);
 	} else if (strcmp(T->name, "SHOW") == 0) {
+		return show(T);
 	} else if (strcmp(T->name, "RENDER") == 0) {
 	} else if (strcmp(T->name, "SAVE") == 0) {
 	} else if (strcmp(T->name, "LOAD") == 0) {
@@ -141,6 +143,22 @@ static char probe(input_data_t *T)
 		}
 	}
 	for (int i = 0; i < 2; ++i) {
+		long N = string_to_number(T->param_list[i]);
+		change_from_string_to_long_in_param_list(&T->param_list[i], N);
+	}
+
+	return '1';
+}
+
+static char show(input_data_t *T)
+{
+	// 4 pararams all numbers
+	for (int i = 0; i < 4; ++i) {
+		if (number_regex((char *)T->param_list[i]) == '0') {
+			return '0';
+		}
+	}
+	for (int i = 0; i < 4; ++i) {
 		long N = string_to_number(T->param_list[i]);
 		change_from_string_to_long_in_param_list(&T->param_list[i], N);
 	}
