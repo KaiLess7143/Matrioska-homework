@@ -1,0 +1,13 @@
+RENDER 0 0 0 1 1 a.mtw
+RENDER 0 0 1 1 1 a.mtw
+NEW t 2 2
+RECT t 0 0 1 1 3
+WORLD t 2 2
+RENDER 0 0 1025 1 1 a.mtw
+RENDER 0 0 1 1 0 a.mtw
+RENDER 0 0 1 1 -3 a.mtw
+RENDER 0 0 1 1 1 missing-dir/a.mtw
+RENDER -512 0 1024 4 1 wide.mtw
+RENDER 0 -512 4 1024 1 tall.mtw
+RENDER 0 0 1024 1024 0 none.mtw
+PROBE 2 2

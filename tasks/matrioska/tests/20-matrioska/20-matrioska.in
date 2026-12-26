@@ -1,0 +1,10 @@
+NEW usa 1 2
+RECT usa 0 0 1 2 4
+ALIAS usa poarta
+NEW casa 3 3
+PLACE casa usa 1 1 0
+DROP usa
+DROP poarta
+DROP casa
+DROP usa
+DROP poarta

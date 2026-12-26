@@ -1,0 +1,12 @@
+q.a id 5 content 5 frame 2 2 elements 1
+1 RECT 0 0 2 2 3
+q.b id 6 content 5 frame 2 2 elements 1
+1 RECT 0 0 2 2 3
+q id 8 content 8 frame 9 9 elements 2
+1 PLACE q.c 0 0 0 1 1 0 0
+2 PLACE q.b 5 5 1 2 1 2 0
+qc id 9 content 7 frame 4 4 elements 2
+1 PLACE q.b 0 0 0 1 1 0 0
+2 PLACE q.a 2 2 2 1 1 0 0
+b id 2 content 1 frame 2 2 elements 1
+1 RECT 0 0 2 2 3

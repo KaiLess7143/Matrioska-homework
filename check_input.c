@@ -1,0 +1,168 @@
+// Copyright Grigore Victor 315CA
+
+#include "process_check_input.h"
+#include "print_func.h"
+#include <string.h>
+#include <stdlib.h>
+
+// --------------------------HELPER FUNCTIONS---------------------------------
+
+static char new(input_data_t *T);
+static char rect(input_data_t *T);
+static void change_from_string_to_long_in_param_list(void **p, long value);
+static char name_regex(const char *text);
+static char number_regex(const char *text);
+static long string_to_number(const char *text);
+
+//-----------------------------------------------------------------------------
+
+// this will be called by read after the process and check if params
+// are ok return type char to save space '0'-false , '1'-true
+char check_if_params_are_correct(input_data_t *T)
+{
+	// there are a lot of names so i will make a helper for each that check and
+	// also transform the char in number if its the case
+
+	if (strcmp(T->name, "NEW") == 0) {
+		return new(T);
+	} else if (strcmp(T->name, "RECT") == 0) {
+		return rect(T);
+	} else if (strcmp(T->name, "PLACE") == 0) {
+		// TO DO: the logic of 5 or 9
+	} else if (strcmp(T->name, "ERASE") == 0) {
+	} else if (strcmp(T->name, "INFO") == 0) {
+	} else if (strcmp(T->name, "PROBE") == 0) {
+	} else if (strcmp(T->name, "ALIAS") == 0) {
+	} else if (strcmp(T->name, "SHALLOW") == 0) {
+	} else if (strcmp(T->name, "DEEP") == 0) {
+	} else if (strcmp(T->name, "DROP") == 0) {
+	} else if (strcmp(T->name, "WORLD") == 0) {
+	} else if (strcmp(T->name, "SHOW") == 0) {
+	} else if (strcmp(T->name, "RENDER") == 0) {
+	} else if (strcmp(T->name, "SAVE") == 0) {
+	} else if (strcmp(T->name, "LOAD") == 0) {
+	} else if (strcmp(T->name, "PEEK") == 0) {
+	} else {
+		print_unknow_err("check_if_params_are_correct");
+		exit(1); // the name check should arleady be done so if we are
+				 // here smt went wrong
+	}
+}
+
+// i will use simple names cuz this function are private only in this .c so no
+// need to complicated things
+static char new(input_data_t *T)
+{
+	// the name should be unique but this will be check when we know its sure to
+	// go, but i need to be sure the name it between 1 - 255 charachter and
+	// contains just (a-zA-Z_.0-9) andd need to check the W,H are numbers and
+	// transform them in long, but also the name
+
+	// first check name
+	if (name_regex(T->param_list[0]) == '0') {
+		return '0';
+	}
+	if (number_regex(T->param_list[1]) == '0' ||
+		number_regex(T->param_list[2]) == '0') {
+		return '0';
+	}
+	// W - param 1 , H - param 2
+	long W = string_to_number(T->param_list[1]);
+	long H = string_to_number(T->param_list[2]);
+
+	// now free the string which has hold the W,H until now and put the long
+	// version
+
+	change_from_string_to_long_in_param_list(&T->param_list[1], W);
+	change_from_string_to_long_in_param_list(&T->param_list[2], H);
+
+	return '1';
+}
+
+static char rect(input_data_t *T)
+{
+	// the first param is the name, and the rest needs to be number
+	if (name_regex(T->param_list[0]) == '0') {
+		return '0';
+	}
+	for (int i = 1; i < 6; ++i) {
+		if (number_regex((char *)T->param_list[i]) == '0') {
+			return '0';
+		}
+	}
+	for (int i = 1; i < 6; ++i) {
+		long N = string_to_number(T->param_list[i]);
+		change_from_string_to_long_in_param_list(&T->param_list[i], N);
+	}
+
+	return '1';
+}
+
+// idk what name to give
+static void change_from_string_to_long_in_param_list(void **p, long value)
+{
+	// p - is a pointer to the pointer of param list
+	// malloc long pointer
+	free(*p); // free the old memory
+	long *num = malloc(sizeof(long));
+	if (!num) {
+		exit(1); // we cannot continue
+	}
+	// so give the pointer num the adress of the value then put the pointer in
+	// the p
+	*num = value;
+	*p = num;
+}
+
+static char name_regex(const char *text)
+{
+	short len = strlen(text);
+	if (len < 1 || len > 255) {
+		return '0';
+	}
+	for (short i = 0; i < len; ++i) {
+		if (!((text[i] >= 'a' && text[i] <= 'z') ||
+			  (text[i] >= 'A' && text[i] <= 'Z') || text[i] == '.' ||
+			  text[i] == '_' || (text[i] >= '0' && text[i] <= '9'))) {
+			return '0';
+		}
+	}
+	return '1';
+}
+
+static char number_regex(const char *text)
+{
+	short len =
+		strlen(text); // If its negative we go to maxim 10^17 maybe the
+					  // checker doesnt check number that huge but in
+					  // case of an error this will be a posibble cause =))
+	if (len < 1 || len > 18) {
+		return '0';
+	}
+	// check first separately in case of being a negative number
+	if (text[0] != '-' && (text[0] < '0' || text[0] > '9')) {
+		return '0';
+	}
+	for (short i = 1; i < len; ++i) {
+		if (text[i] < '0' || text[i] > '9') {
+			return '0';
+		}
+	}
+	return '1';
+}
+
+static long string_to_number(const char *text)
+{
+	// the text should have been check and its confirm that its a number
+	char is_negative = '0';
+	if (text[0] == '-') {
+		is_negative = '1';
+	}
+	long number = 0;
+	for (size_t i = (is_negative == '0') ? 0 : 1; i < strlen(text); ++i) {
+		number = number * 10 + (int)(text[i] - '0');
+	}
+	return (is_negative == '0')
+			   ? number
+			   : (number * -1); // being cool and i think is faster
+}

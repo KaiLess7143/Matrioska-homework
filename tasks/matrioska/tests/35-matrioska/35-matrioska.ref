@@ -1,0 +1,17 @@
+Created r id 1 content 1
+Added 1 to r
+Created p id 2 content 2
+Added 1 to p
+Overlap with 1
+Invalid argument
+Invalid argument
+Overlap with 1
+Added 2 to p
+Out of frame
+Out of frame
+Added 3 to p
+Overlap with 3
+p id 2 content 2 frame 10 10 elements 3 shared 1 rects 4
+1 PLACE r 0 0 1 2 1 3 0
+2 PLACE r 9 0 1 1 1 0 0
+3 PLACE r 0 7 4 1 1 0 0

@@ -1,0 +1,10 @@
+Created mine id 1 content 1
+Added 1 to mine
+World mine period 0 0
+mine id 1 content 1 frame 9 9 elements 0
+Not found: 3
+mine id 1 content 1 frame 3 3 elements 1 shared 1 rects 1
+1 RECT 0 0 3 3 2
+2 tile 0 0 mine/1
+Created mine2 id 2 content 2
+mine2 id 2 content 2 frame 1 1 elements 0 shared 1 rects 0

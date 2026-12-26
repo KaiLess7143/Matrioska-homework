@@ -1,0 +1,55 @@
+Created x id 1 content 1
+Added 1 to x
+Created x2 id 2 content 1
+Created x3 id 3 content 1
+Created pair id 4 content 4
+Added 1 to pair
+Added 2 to pair
+Created cp.x id 5 content 5
+Created cp.x2 id 6 content 5
+Created cp id 7 content 7
+cp id 7 content 7 frame 5 2 elements 2 shared 1 rects 2
+1 PLACE cp.x 0 0 0 1 1 0 0
+2 PLACE cp.x2 3 0 1 1 1 0 0
+cp.x id 5 content 5 frame 2 2 elements 1 shared 2 rects 1
+1 RECT 0 0 2 2 6
+cp.x2 id 6 content 5 frame 2 2 elements 1 shared 2 rects 1
+1 RECT 0 0 2 2 6
+Not found: cp.x3
+Added 2 to cp.x
+cp.x2 id 6 content 5 frame 2 2 elements 2 shared 2 rects 2
+1 RECT 0 0 2 2 6
+2 RECT 0 0 1 1 1
+x id 1 content 1 frame 2 2 elements 1 shared 3 rects 1
+1 RECT 0 0 2 2 6
+x2 id 2 content 1 frame 2 2 elements 1 shared 3 rects 1
+1 RECT 0 0 2 2 6
+Created t id 8 content 8
+Added 1 to t
+World t period 0 0
+0106..0601
+0606..0606
+6 tile 0 0 t/1[0,0] cp/2[0,0] cp.x2/1
+6 tile 0 0 t/1[0,0] cp/2[0,0] cp.x2/1
+Created zx id 9 content 9
+Added 1 to zx
+Created zpair id 10 content 10
+Added 1 to zpair
+Created zcp.zx id 11 content 11
+Created zcp id 12 content 12
+Name taken: zcp
+Not found: zghost
+Name taken: zcp
+Created zcq.x id 13 content 13
+Created zcq.zx id 14 content 14
+Created zcq id 15 content 15
+Created zprobe id 16 content 16
+Created zcp.x.zcp.zx id 17 content 17
+Created zcp.x id 18 content 18
+Created zcp2.zx id 19 content 19
+Created zcp2 id 20 content 20
+Created zcp3.zcp2.zx id 21 content 21
+Created zcp3 id 22 content 22
+zcp3 id 22 content 22 frame 5 2 elements 1 shared 1 rects 1
+1 PLACE zcp3.zcp2.zx 0 0 0 1 1 0 0
+Created zafter id 23 content 23

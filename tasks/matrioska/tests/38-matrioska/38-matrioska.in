@@ -1,0 +1,16 @@
+NEW brick 2 1
+RECT brick 0 0 2 1 5
+NEW wall 11 3
+PLACE wall brick 0 0 0 4 3 3 1
+RECT wall 0 1 11 1 3
+NEW house 12 8
+RECT house 0 0 12 8 1
+PLACE house wall 0 4 0
+PLACE house brick 3 0 1 2 1 4 0
+NEW street 60 8
+PLACE street house 0 0 0 3 1 13 0
+PLACE street house 39 0 4
+WORLD street 64 10
+RENDER -4 -2 72 24 1 city.mtw
+RENDER 0 0 1 1 1 one.mtw
+RENDER 60 8 4 2 1 gap.mtw

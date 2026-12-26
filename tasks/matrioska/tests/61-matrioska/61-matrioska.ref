@@ -1,0 +1,193 @@
+Created c0 id 1 content 1
+Added 1 to c0
+Created c1 id 2 content 2
+Added 1 to c1
+Added 2 to c1
+Added 3 to c1
+Created c2 id 3 content 3
+Added 1 to c2
+Added 2 to c2
+Added 3 to c2
+Created c3 id 4 content 4
+Added 1 to c3
+Added 2 to c3
+Added 3 to c3
+Created c4 id 5 content 5
+Added 1 to c4
+Added 2 to c4
+Added 3 to c4
+Created c5 id 6 content 6
+Added 1 to c5
+Added 2 to c5
+Added 3 to c5
+Created c6 id 7 content 7
+Added 1 to c6
+Added 2 to c6
+Added 3 to c6
+Created c7 id 8 content 8
+Added 1 to c7
+Added 2 to c7
+Added 3 to c7
+Created c8 id 9 content 9
+Added 1 to c8
+Added 2 to c8
+Added 3 to c8
+Created c9 id 10 content 10
+Added 1 to c9
+Added 2 to c9
+Added 3 to c9
+Created c10 id 11 content 11
+Added 1 to c10
+Added 2 to c10
+Added 3 to c10
+Created c11 id 12 content 12
+Added 1 to c11
+Added 2 to c11
+Added 3 to c11
+Created c12 id 13 content 13
+Added 1 to c12
+Added 2 to c12
+Added 3 to c12
+Created c13 id 14 content 14
+Added 1 to c13
+Added 2 to c13
+Added 3 to c13
+Created c14 id 15 content 15
+Added 1 to c14
+Added 2 to c14
+Added 3 to c14
+Created c15 id 16 content 16
+Added 1 to c15
+Added 2 to c15
+Added 3 to c15
+Created c16 id 17 content 17
+Added 1 to c16
+Added 2 to c16
+Added 3 to c16
+Created c17 id 18 content 18
+Added 1 to c17
+Added 2 to c17
+Added 3 to c17
+Created c18 id 19 content 19
+Added 1 to c18
+Added 2 to c18
+Added 3 to c18
+Created c19 id 20 content 20
+Added 1 to c19
+Added 2 to c19
+Added 3 to c19
+Created c20 id 21 content 21
+Added 1 to c20
+Added 2 to c20
+Added 3 to c20
+Created c21 id 22 content 22
+Added 1 to c21
+Added 2 to c21
+Added 3 to c21
+Created c22 id 23 content 23
+Added 1 to c22
+Added 2 to c22
+Added 3 to c22
+Created c23 id 24 content 24
+Added 1 to c23
+Added 2 to c23
+Added 3 to c23
+Created c24 id 25 content 25
+Added 1 to c24
+Added 2 to c24
+Added 3 to c24
+Created c25 id 26 content 26
+Added 1 to c25
+Added 2 to c25
+Added 3 to c25
+Created c26 id 27 content 27
+Added 1 to c26
+Added 2 to c26
+Added 3 to c26
+Created c27 id 28 content 28
+Added 1 to c27
+Added 2 to c27
+Added 3 to c27
+Created c28 id 29 content 29
+Added 1 to c28
+Added 2 to c28
+Added 3 to c28
+Created c29 id 30 content 30
+Added 1 to c29
+Added 2 to c29
+Added 3 to c29
+Created c30 id 31 content 31
+Added 1 to c30
+Added 2 to c30
+Added 3 to c30
+Created c31 id 32 content 32
+Added 1 to c31
+Added 2 to c31
+Added 3 to c31
+Created c32 id 33 content 33
+Added 1 to c32
+Added 2 to c32
+Added 3 to c32
+Created c33 id 34 content 34
+Added 1 to c33
+Added 2 to c33
+Added 3 to c33
+Created c34 id 35 content 35
+Added 1 to c34
+Added 2 to c34
+Added 3 to c34
+Created c35 id 36 content 36
+Added 1 to c35
+Added 2 to c35
+Added 3 to c35
+Created c36 id 37 content 37
+Added 1 to c36
+Added 2 to c36
+Added 3 to c36
+Created c37 id 38 content 38
+Added 1 to c37
+Added 2 to c37
+Added 3 to c37
+c19 id 20 content 20 frame 1162261467 1162261467 elements 3 shared 1 rects 144115188075855872
+1 PLACE c18 0 0 0 3 1 387420489 0
+2 PLACE c18 0 387420489 0 2 1 774840978 0
+3 PLACE c18 0 774840978 0 3 1 387420489 0
+c20 id 21 content 21 frame 3486784401 3486784401 elements 3 shared 1 rects 1000000000000000000
+1 PLACE c19 0 0 0 3 1 1162261467 0
+2 PLACE c19 0 1162261467 0 2 1 2324522934 0
+3 PLACE c19 0 2324522934 0 3 1 1162261467 0
+c37 id 38 content 38 frame 450283905890997363 450283905890997363 elements 3 shared 1 rects 1000000000000000000
+1 PLACE c36 0 0 0 3 1 150094635296999121 0
+2 PLACE c36 0 150094635296999121 0 2 1 300189270593998242 0
+3 PLACE c36 0 300189270593998242 0 3 1 150094635296999121 0
+World c37 period 0 0
+0
+0
+4 tile 0 0 c37/1[2,0] c36/1[2,0] c35/1[2,0] c34/1[2,0] c33/1[2,0] c32/1[2,0] c31/1[2,0] c30/1[2,0] c29/1[2,0] c28/1[2,0] c27/1[2,0] c26/1[2,0] c25/1[2,0] c24/1[2,0] c23/1[2,0] c22/1[2,0] c21/1[2,0] c20/1[2,0] c19/1[2,0] c18/1[2,0] c17/1[2,0] c16/1[2,0] c15/1[2,0] c14/1[2,0] c13/1[2,0] c12/1[2,0] c11/1[2,0] c10/1[2,0] c9/1[2,0] c8/1[2,0] c7/1[2,0] c6/1[2,0] c5/1[2,0] c4/1[2,0] c3/1[2,0] c2/1[2,0] c1/1[2,0] c0/1
+0
+..................
+..................
+..................
+..................
+..................
+..................
+..................
+..................
+..................
+Created zhouse id 39 content 39
+Added 1 to zhouse
+Added 2 to zhouse
+Created zcity id 40 content 40
+Added 1 to zcity
+World zcity period 0 0
+zcity id 40 content 40 frame 1000000000000000000 1000000000000000000 elements 1 shared 1 rects 1000000000000000000
+1 PLACE zhouse 0 0 0 1000000000 1000000000 1000000000 1000000000
+7 tile 0 0 zcity/1[999999999,999999999] zhouse/2
+0
+0
+2 tile 0 0 zcity/1[999999998,0] zhouse/1
+................
+....020202......
+....020202......
+......07........
+................

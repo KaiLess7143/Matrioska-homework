@@ -1,0 +1,4 @@
+LOAD mic.mtr
+INFO a
+INFO b
+NEW c 1 1

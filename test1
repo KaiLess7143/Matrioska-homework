@@ -1,0 +1,10 @@
+NEW casa 4 4 
+NEW casa 2 2 
+NEW x 0 3 
+NEW casa 0 0 
+RECT casa 3 3 2 1 5 
+RECT casa -1 0 1 1 5 
+RECT casa 0 0 1 1 0 
+RECT nimeni 0 0 0 0 999 
+new casa 4 4 
+RECT casa 0 0 1 

@@ -1,0 +1,30 @@
+Created dot id 1 content 1
+Added 1 to dot
+Created none id 2 content 2
+Created sheet id 3 content 3
+Added 1 to sheet
+sheet id 3 content 3 frame 1000000000000000000 1000000000000000000 elements 1 shared 1 rects 1000000000000000000
+1 PLACE dot 0 0 0 1000000000 1000000000 1000000000 1000000000
+Created plus id 4 content 4
+Added 1 to plus
+Added 2 to plus
+plus id 4 content 4 frame 1000000000000000000 1000000000000000000 elements 2 shared 1 rects 1000000000000000000
+1 PLACE sheet 0 0 0 1 1 0 0
+2 RECT 0 0 1 1 2
+Created blank id 5 content 5
+Added 1 to blank
+blank id 5 content 5 frame 1000000000000000000 1000000000000000000 elements 1 shared 1 rects 0
+1 PLACE none 0 0 0 1000000000 1000000000 1000000000 1000000000
+Created two id 6 content 6
+Added 1 to two
+two id 6 content 6 frame 1000000000000000000 2 elements 1 shared 1 rects 999999999
+1 PLACE dot 0 0 0 999999999 1 1 0
+Created pair id 7 content 7
+Added 1 to pair
+pair id 7 content 7 frame 1000000000000000000 1000000000000000000 elements 1 shared 1 rects 999999998000000001
+1 PLACE two 0 0 0 1 999999999 0 2
+Created big id 8 content 8
+Added 1 to big
+Out of frame
+big id 8 content 8 frame 1000000000000000000 1000000000000000000 elements 1 shared 1 rects 999999998000000001
+1 PLACE pair 0 0 0 1 1 0 0

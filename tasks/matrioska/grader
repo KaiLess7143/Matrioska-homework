@@ -1,0 +1,418 @@
+#!/usr/bin/python3
+# Copyright PCLP Team, 2026
+#
+# Grader for the Matrioska task, in the format of the PCLP checker framework:
+#   grader <in> <out> <ref> <points> [<test_id>]
+# It compares the standard output line by line (like the framework's default grader) and every
+# expected binary file in <test>/ref/ byte for byte with the file the program left in
+# <test>/env/out/. The test is all-or-nothing, as in the framework.
+#
+# It also writes <test>/<test_id>.result.json, a stable record for the Visual Checker:
+# expected and actual paths, the verdict and the first difference. The record carries the
+# sha256 of the .out it graded, so a stale record (the run crashed before grading) is detectable.
+#
+# Checks of the homework's rules (statement, sections "Obiectivele temei" and M8):
+# - dynamic allocation: a solution that keeps its data in fixed-size memory instead of the heap
+#   gets HEAP_CAP of each passed test, so at most 40 of the 90 automatic points (style follows
+#   the test points). It is detected by any of: .data + .bss of ./matrioska above STATIC_LIMIT
+#   (global or static arrays); a different result when the test runs again with the stack limited
+#   to STACK_LIMIT (large local arrays); a binary that never calls malloc, calloc or realloc;
+# - structs: test 00 warns, without a penalty, if the sources define no struct;
+# - PEEK direct access: a PEEK that loads the whole file gets PEEK_CAP of each passed test, so at
+#   most 61.875 of the 90 automatic points. A test runs again with every complete .mtr it PEEKs
+#   padded with zeros to PAD_SIZE bytes (the answer depends only on the parts PEEK needs), under
+#   the same time and memory limits; a PEEK that loads the whole file cannot fit in memory. Every
+#   test also runs this probe on PROBE_TEST (once per binary, cached), if the solution passes it.
+# Both caps together multiply.
+
+import hashlib
+import inspect
+import json
+import os
+import pathlib
+import re
+import resource
+import shutil
+import subprocess
+import sys
+import tempfile
+
+current_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+root_dir = pathlib.Path(current_dir).parent.parent
+sys.path.insert(0, str(root_dir))
+
+from check_utils.grader import Grader
+
+BINARY = pathlib.Path(root_dir) / 'matrioska'
+STATIC_LIMIT = 64 * 1024              # bytes of .data + .bss
+STACK_LIMIT = 1024 * 1024             # bytes of stack in the second run (the references need < 128 KiB)
+HEAP_CAP = 4 / 9                      # 80 * 4/9 test points + 10 * 4/9 style = 40 of 90
+PEEK_CAP = 11 / 16                    # 80 * 11/16 test points + 10 * 11/16 style = 61.875 of 90
+PROBE_TEST = '23-matrioska'           # PEEK only, on one complete library
+HEAP_FUNCTIONS = {'malloc', 'calloc', 'realloc', 'reallocarray'}
+PAD_SIZE = 2_000_000_000              # bytes; still fits in an int, like every MTR2 offset
+SPARSE_LIMIT = 64 * 1024 * 1024       # a padded file using more disk is not sparse: skip the probe
+
+
+def elf_sections(path):
+    """(file bytes, [(type, flags, offset, size, link)]) of an ELF64 little-endian file, or None."""
+    try:
+        with open(path, 'rb') as f:
+            data = f.read()
+    except OSError:
+        return None
+    if data[:4] != b'\x7fELF' or data[4] != 2 or data[5] != 1:   # ELF64, little-endian
+        return None
+    shoff = int.from_bytes(data[0x28:0x30], 'little')
+    shentsize = int.from_bytes(data[0x3A:0x3C], 'little')
+    shnum = int.from_bytes(data[0x3C:0x3E], 'little')
+    sections = []
+    for k in range(shnum):
+        sh = data[shoff + k * shentsize:shoff + (k + 1) * shentsize]
+        if len(sh) < 64:
+            return None
+        sections.append((int.from_bytes(sh[4:8], 'little'), int.from_bytes(sh[8:16], 'little'),
+                         int.from_bytes(sh[24:32], 'little'), int.from_bytes(sh[32:40], 'little'),
+                         int.from_bytes(sh[40:44], 'little')))
+    return data, sections
+
+
+def static_bytes(path):
+    """Size of the writable allocated sections (.data, .bss, ...) of an ELF64 file, or None."""
+    elf = elf_sections(path)
+    if elf is None:
+        return None
+    return sum(size for _, flags, _, size, _ in elf[1] if flags & 0x2 and flags & 0x1)  # ALLOC, WRITE
+
+
+def imported_functions(path):
+    """Names of the undefined dynamic symbols of an ELF64 file, or None (static or not ELF)."""
+    elf = elf_sections(path)
+    if elf is None:
+        return None
+    data, sections = elf
+    names = set()
+    found = False
+    for kind, _, offset, size, link in sections:
+        if kind != 11 or link >= len(sections):                       # SHT_DYNSYM
+            continue
+        found = True
+        strtab = sections[link][2]
+        for sym in range(offset, offset + size - 23, 24):
+            if int.from_bytes(data[sym + 6:sym + 8], 'little') != 0:  # defined here
+                continue
+            start = strtab + int.from_bytes(data[sym:sym + 4], 'little')
+            end = data.find(b'\0', start)
+            if end > start:
+                names.add(data[start:end].decode('ascii', 'replace').split('@')[0])
+    return names if found else None
+
+
+def no_heap_reasons():
+    """Why ./matrioska is judged not to use dynamic allocation (static part), as a list."""
+    reasons = []
+    size = static_bytes(BINARY)
+    if size is not None and size > STATIC_LIMIT:
+        reasons.append('static memory of ./matrioska is {} bytes (.data + .bss), above the {} byte '
+                       'limit'.format(size, STATIC_LIMIT))
+    imported = imported_functions(BINARY)
+    if imported is not None and not imported & HEAP_FUNCTIONS:
+        reasons.append('./matrioska never calls malloc, calloc or realloc')
+    return reasons
+
+
+def defines_struct():
+    pattern = re.compile(r'\bstruct\s+\w*\s*\{')
+    for source in sorted(pathlib.Path(root_dir).glob('*.[ch]')):
+        try:
+            if pattern.search(source.read_text(errors='replace')):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def mtr2_end(data):
+    """End of the last record of a well-formed MTR2 file, or None if a part is missing."""
+    def i32(o):
+        return int.from_bytes(data[o:o + 4], 'little', signed=True) if o + 4 <= len(data) else None
+    if len(data) < 36 or data[:4] != b'MTR2':
+        return None
+    n, m = i32(4), i32(8)
+    if n < 0 or m < 0 or 36 + 8 * (n + m) > len(data):
+        return None
+    end = 36 + 8 * (n + m)
+    for k in range(n + m):
+        start = i32(36 + 8 * k + 4)
+        if start is None or start < 0 or start >= len(data):
+            return None
+        if k < n:                                   # definition: cid, name length, name
+            length = i32(start + 4)
+            if length is None or length < 1:
+                return None
+            record_end = start + 8 + length
+        else:                                       # content: W, H, n, elements
+            count = i32(start + 16)
+            if count is None or count < 0:
+                return None
+            pos = start + 20
+            for _ in range(count):
+                if pos >= len(data) or data[pos] not in (1, 2):
+                    return None
+                pos += 34 if data[pos] == 1 else 46
+            record_end = pos
+        if record_end > len(data):
+            return None
+        end = max(end, record_end)
+    return end
+
+
+def task_limits():
+    task = json.loads((pathlib.Path(root_dir) / 'tasks' / 'config.json').read_text())['tasks'][0]
+    return task.get('timeout', 10), task.get('memory')
+
+
+def describe_mtw(data, offset):
+    """World coordinates of a differing byte in an MTW1 window."""
+    if offset < 36 or len(data) < 36:
+        return 'MTW1 header'
+    x = int.from_bytes(data[4:12], 'little', signed=True)
+    y = int.from_bytes(data[12:20], 'little', signed=True)
+    step = int.from_bytes(data[20:28], 'little', signed=True)
+    w = int.from_bytes(data[28:32], 'little', signed=True)
+    cell = offset - 36
+    col, row = cell % w, cell // w
+    return 'cell ({}, {}) of the window, world ({}, {})'.format(col, row, x + col * step, y + row * step)
+
+
+def describe_mtr(data, offset):
+    """Which field of an MTR2 library contains a differing byte (decoded from the expected file)."""
+    if offset < 36:
+        names = [(4, 'signature'), (8, 'N'), (12, 'M'), (16, 'next_id'), (20, 'world root'),
+                 (28, 'PX'), (36, 'PY')]
+        return 'header field ' + next(n for end, n in names if offset < end)
+    n_defs = int.from_bytes(data[4:8], 'little', signed=True)
+    n_cons = int.from_bytes(data[8:12], 'little', signed=True)
+    end_defs = 36 + 8 * n_defs
+    if offset < end_defs:
+        return 'definition index entry {}'.format((offset - 36) // 8 + 1)
+    if offset < end_defs + 8 * n_cons:
+        return 'content index entry {}'.format((offset - end_defs) // 8 + 1)
+    records = []
+    for k in range(n_defs + n_cons):
+        base = 36 + 8 * k
+        ident = int.from_bytes(data[base:base + 4], 'little', signed=True)
+        start = int.from_bytes(data[base + 4:base + 8], 'little', signed=True)
+        records.append((start, ('definition {}' if k < n_defs else 'content {}').format(ident)))
+    if not records:
+        return 'bytes after the index (the file has no records)'
+    records.sort()
+    name = records[0][1]
+    for start, label in records:
+        if start <= offset:
+            name = label
+    return 'record of ' + name
+
+
+def first_difference(ref, out):
+    for i in range(min(len(ref), len(out))):
+        if ref[i] != out[i]:
+            return i
+    return min(len(ref), len(out))
+
+
+class MatrioskaGrader(Grader):
+    def __init__(self, *args, test_id=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.test_id = test_id
+        self.test_dir = pathlib.Path(self.input_path).parent
+        self.result = {'format': 'matrioska-result/1', 'test': test_id, 'verdict': 'OK',
+                       'stdout': {'expected': self.ref_path, 'actual': self.output_path},
+                       'files': []}
+
+    def finish(self, code, err=None):
+        if err is not None:
+            self.result['verdict'] = 'WA'
+            self.result['reason'] = err
+        try:
+            with open(self.output_path, 'rb') as f:
+                self.result['stdout']['actual_sha256'] = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            self.result['stdout']['actual_sha256'] = None
+        name = '{}.result.json'.format(self.test_id or self.test_dir.name)
+        with open(self.test_dir / name, 'w') as f:
+            json.dump(self.result, f, indent=1)
+        self.exit(code=code, err=err)
+
+    def rerun(self, ref, pad=(), stack=None, test_dir=None, input_path=None):
+        """Run the test (by default this one) again in a copy of env/in, the files in pad extended
+        with zeros to PAD_SIZE, under the task's limits (and stack bytes of stack). None if the
+        output matches ref, a string saying how it failed, or False if the run could not be set up
+        (skip the check)."""
+        in_dir = (test_dir or self.test_dir) / 'env' / 'in'
+        timeout, memory = task_limits()
+
+        def limit():
+            if memory:
+                resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+            if stack:
+                resource.setrlimit(resource.RLIMIT_STACK, (stack, stack))
+        with tempfile.TemporaryDirectory(prefix='matrioska-rerun-') as work:
+            for src in sorted(in_dir.iterdir()) if in_dir.is_dir() else []:
+                if not src.is_file():
+                    continue
+                dst = pathlib.Path(work) / src.name
+                shutil.copyfile(src, dst)
+                if src.name in pad:
+                    try:
+                        os.truncate(dst, PAD_SIZE)
+                    except OSError as e:
+                        sys.stderr.write('PEEK probe skipped: {}\n'.format(e.strerror))
+                        return False
+                    if os.stat(dst).st_blocks * 512 > SPARSE_LIMIT:
+                        sys.stderr.write('PEEK probe skipped: {} has no sparse files\n'.format(work))
+                        return False
+            try:
+                with open(input_path or self.input_path) as fin:
+                    proc = subprocess.run([str(BINARY)], stdin=fin, stdout=subprocess.PIPE,
+                                          stderr=subprocess.DEVNULL, cwd=work, timeout=timeout,
+                                          preexec_fn=limit)
+            except subprocess.TimeoutExpired:
+                return 'exceeded {} s'.format(timeout)
+            except OSError as e:
+                return 'could not run ./matrioska: {}'.format(e.strerror)
+        if proc.returncode != 0:
+            return 'stopped with exit code {}'.format(proc.returncode)
+        got = proc.stdout.decode('utf-8', 'replace').splitlines()
+        if [line.strip() for line in got] == [line.strip() for line in ref]:
+            return None
+        return 'gave a different output'
+
+    def peek_probe(self, commands, ref, test_dir=None, input_path=None):
+        """None if PEEK reads only what it needs (or the test does not tell), else why not."""
+        if not any(line.startswith('PEEK ') for line in commands):
+            return None
+        loaded = {line.split()[1] for line in commands if line.startswith('LOAD ') and len(line.split()) > 1}
+        in_dir = (test_dir or self.test_dir) / 'env' / 'in'
+        padded = []                                 # complete libraries PEEK reads, not LOADed
+        for src in sorted(in_dir.iterdir()) if in_dir.is_dir() else []:
+            if src.is_file() and src.suffix == '.mtr' and src.name not in loaded \
+                    and mtr2_end(src.read_bytes()) == src.stat().st_size:
+                padded.append(src.name)
+        if not padded:
+            return None
+        reason = self.rerun(ref, pad=set(padded), test_dir=test_dir, input_path=input_path)
+        if not reason:
+            return None
+        return 'PEEK loads the whole file (M8): with {} padded with zeros to {} bytes, which does not ' \
+               'change the answer, the program {}'.format(', '.join(padded), PAD_SIZE, reason)
+
+    def probe_test_peek(self):
+        """peek_probe on PROBE_TEST, if the solution passes it unchanged; cached per binary."""
+        probe_dir = pathlib.Path(current_dir) / 'tests' / PROBE_TEST
+        input_path = probe_dir / (PROBE_TEST + '.in')
+        ref_path = probe_dir / (PROBE_TEST + '.ref')
+        if probe_dir.resolve() == self.test_dir.resolve() or not input_path.is_file() or not ref_path.is_file():
+            return None
+        try:
+            digest = hashlib.sha256(BINARY.read_bytes()).hexdigest()
+        except OSError:
+            return None
+        cache = probe_dir / (PROBE_TEST + '.peek.result.json')   # *.result.json: never packed
+        try:
+            cached = json.loads(cache.read_text())
+            if cached.get('binary_sha256') == digest:
+                return cached.get('reason')
+        except (OSError, ValueError, AttributeError):
+            pass
+        commands = input_path.read_text().splitlines()
+        ref = ref_path.read_text().splitlines()
+        reason = None
+        if self.rerun(ref, test_dir=probe_dir, input_path=input_path) is None:   # passes as is
+            reason = self.peek_probe(commands, ref, test_dir=probe_dir, input_path=input_path)
+            if reason:
+                reason = 'test {}: {}'.format(PROBE_TEST[:2], reason)
+        try:
+            cache.write_text(json.dumps({'binary_sha256': digest, 'reason': reason}))
+        except OSError:
+            pass
+        return reason
+
+    def stack_probe(self, ref):
+        """None if the test passes with STACK_LIMIT bytes of stack, else why it does not."""
+        reason = self.rerun(ref, stack=STACK_LIMIT)
+        if not reason or reason.startswith('exceeded '):    # too slow says nothing about the stack
+            return None
+        return 'large local arrays: with the stack limited to {} bytes the program {}'.format(
+            STACK_LIMIT, reason)
+
+    def grade_test(self):
+        commands, output, ref = self.read()
+
+        if len(output) != len(ref):
+            self.finish(-1, 'Number of lines mismatch: output={} vs ref={}'.format(len(output), len(ref)))
+        for i, (out_line, ref_line) in enumerate(zip(output, ref)):
+            if out_line.strip() != ref_line.strip():
+                self.result['stdout']['first_difference_line'] = i + 1
+                self.finish(-1, 'Line {} mismatch: output="{}" vs ref="{}"'.format(
+                    i + 1, out_line.strip(), ref_line.strip()))
+
+        ref_dir = self.test_dir / 'ref'
+        out_dir = self.test_dir / 'env' / 'out'
+        problems = []
+        for ref_file in sorted(ref_dir.iterdir()) if ref_dir.is_dir() else []:
+            out_file = out_dir / ref_file.name
+            entry = {'name': ref_file.name, 'expected': str(ref_file), 'actual': str(out_file)}
+            expected = ref_file.read_bytes()
+            if not out_file.is_file():
+                entry['status'] = 'missing'
+                problems.append('file {} was not written'.format(ref_file.name))
+            else:
+                actual = out_file.read_bytes()
+                if actual == expected:
+                    entry['status'] = 'OK'
+                else:
+                    offset = first_difference(expected, actual)
+                    where = describe_mtw(expected, offset) if ref_file.suffix == '.mtw' \
+                        else describe_mtr(expected, offset)
+                    entry.update({'status': 'different', 'first_difference_offset': offset,
+                                  'first_difference': where, 'expected_size': len(expected),
+                                  'actual_size': len(actual)})
+                    problems.append('file {} differs at byte {} ({}); sizes {} vs {}'.format(
+                        ref_file.name, offset, where, len(actual), len(expected)))
+            self.result['files'].append(entry)
+        if problems:
+            self.finish(-1, '; '.join(problems))
+
+        if self.test_dir.name.startswith('00-') and not defines_struct():
+            sys.stderr.write('warning: the sources define no struct; structures are an objective of the '
+                             'homework and are checked at manual grading\n')
+
+        factor = 1
+        reasons = no_heap_reasons()
+        stack = self.stack_probe(ref)
+        if stack:
+            reasons.append(stack)
+        if reasons:
+            self.result['heap_cap'] = reasons
+            factor *= HEAP_CAP
+            sys.stderr.write('warning: no dynamic allocation ({}): the test counts 4/9 of its points, '
+                             'at most 40 of 90 in total\n'.format('; '.join(reasons)))
+        peek = [r for r in (self.peek_probe(commands, ref), self.probe_test_peek()) if r]
+        if peek:
+            self.result['peek_cap'] = peek
+            factor *= PEEK_CAP
+            sys.stderr.write('warning: {}: the test counts 11/16 of its points, at most 61.875 of 90 '
+                             'in total\n'.format('; '.join(peek)))
+        if factor < 1:
+            sys.stderr.write('warning: this test counts {:.4g} of {:g} points\n'.format(
+                self.max_points * factor, self.max_points))
+        self.add_points(self.max_points * factor)
+        self.finish(0)
+
+
+if __name__ == '__main__':
+    assert len(sys.argv) >= 5, 'Expected at least 5 arguments, got {}: {}'.format(len(sys.argv), sys.argv)
+    grader = MatrioskaGrader(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4],
+                             test_id=sys.argv[5] if len(sys.argv) > 5 else None)
+    grader.run()

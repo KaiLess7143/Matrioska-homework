@@ -1,0 +1,38 @@
+SAVE empty.mtr
+NEW a 2 2
+RECT a 0 0 1 1 3
+WORLD a 0 0
+SAVE one.mtr
+LOAD empty.mtr
+PROBE 0 0
+INFO a
+NEW a 1 1
+LOAD one.mtr
+PROBE 0 0
+NEW b 1 1
+DROP b
+WORLD a 2 2
+SAVE two.mtr
+LOAD zhalf.mtr
+NEW za 2 2
+RECT za 0 0 2 2 3
+ALIAS za zb
+DROP za
+NEW zp 4 2
+PLACE zp zb 0 0 0 2 1 2 0
+SAVE zs.mtr
+NEW zq 1 1
+RECT zq 0 0 1 1 1
+WORLD zq 1 1
+LOAD zs.mtr
+PROBE 0 0
+INFO zb
+INFO zq
+INFO zp
+NEW zr 1 1
+WORLD zp 0 0
+PROBE 3 1
+SAVE zs2.mtr
+LOAD zhalf.mtr
+INFO zr
+PROBE 3 1

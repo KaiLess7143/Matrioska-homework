@@ -1,0 +1,151 @@
+#!/usr/bin/python3
+# Copyright PCLP Team, 2026
+#
+# Rulează un singur test al temei Matrioșka, cu aceleași reguli ca ./check (același director de
+# lucru env/out, aceleași limite, același grader), ca să puteți depana test cu test.
+#
+#   python3 tasks/matrioska/run_test 05             testul 05
+#   python3 tasks/matrioska/run_test 05 --valgrind  testul 05, apoi și sub valgrind
+#   python3 tasks/matrioska/run_test --first-failure
+#                                                   testele în ordine, până la primul care pică
+#
+# Rulați din directorul checkerului, după `make build`. Ieșirea programului rămâne în
+# tasks/matrioska/tests/NN-matrioska/NN-matrioska.out, fișierele lui în .../env/out/, iar
+# verdictul în .../NN-matrioska.result.json.
+
+import argparse
+import json
+import os
+import pathlib
+import resource
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+CAPPED = []                     # tests the grader capped for missing dynamic allocation
+PEEK_CAPPED = []                # tests the grader capped for a PEEK that loads the whole file
+TASK_DIR = ROOT / 'tasks' / 'matrioska'
+TESTS_DIR = TASK_DIR / 'tests'
+BINARY = ROOT / 'matrioska'
+VALGRIND = ['valgrind', '--leak-check=full', '--show-reachable=no', '--show-leak-kinds=all',
+            '--error-exitcode=69']
+
+
+def load():
+    manifest = json.loads((TESTS_DIR / 'manifest.json').read_text(encoding='utf-8'))
+    config = json.loads((ROOT / 'tasks' / 'config.json').read_text())
+    return manifest['tests'], config['tasks'][0]
+
+
+def limit(memory):
+    def apply():
+        if memory:
+            resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+    return apply
+
+
+def run_once(test, task, valgrind):
+    tdir = TESTS_DIR / test['id']
+    out_dir = tdir / 'env' / 'out'
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    if (tdir / 'env' / 'in').is_dir():
+        shutil.copytree(tdir / 'env' / 'in', out_dir)
+    else:                                 # archives keep no empty directories
+        out_dir.mkdir(parents=True)
+    if not valgrind:                      # a verdict from an earlier run must not survive this one
+        (tdir / (test['id'] + '.result.json')).unlink(missing_ok=True)
+    cmd = [str(BINARY)]
+    if valgrind:
+        cmd = VALGRIND + ['--log-file={}'.format(tdir / (test['id'] + '.valgrind'))] + cmd
+    with open(tdir / (test['id'] + '.in')) as fin, open(tdir / (test['id'] + '.out'), 'w') as fout, \
+            open(tdir / (test['id'] + '.error'), 'w') as ferr:
+        try:
+            proc = subprocess.run(cmd, stdin=fin, stdout=fout, stderr=ferr, cwd=out_dir,
+                                  timeout=task.get('timeout_valgrind', 500) if valgrind else task.get('timeout', 10),
+                                  preexec_fn=None if valgrind else limit(task.get('memory')))
+        except subprocess.TimeoutExpired:
+            return 'TLE', 'depășește limita de timp'
+    if proc.returncode == 69 and valgrind:
+        return 'MEM_UPS', 'valgrind a găsit erori de memorie; vedeți {}.valgrind'.format(test['id'])
+    if proc.returncode != 0:
+        return 'UPS', 'programul s-a oprit cu codul {}'.format(proc.returncode)
+    if valgrind:
+        return 'OK', ''
+    grader = subprocess.run([str(TASK_DIR / 'grader'), str(tdir / (test['id'] + '.in')),
+                             str(tdir / (test['id'] + '.out')), str(tdir / (test['id'] + '.ref')),
+                             str(test['points']), test['id']], cwd=ROOT, capture_output=True, text=True)
+    pathlib.Path(ROOT / '.check.grade').unlink(missing_ok=True)
+    if grader.returncode != 0:
+        return 'WA', grader.stderr.strip()
+    return 'OK', grader.stderr.strip()          # warnings, if any
+
+
+def describe(test):
+    label = test.get('introduces_label') or test.get('introduces')
+    intro = 'introduce {}'.format(label) if label else 'nivel {}'.format(test['level'])
+    return '{} [{} {}, {}]: {}'.format(test['id'], test['milestone'], test['milestone_title'], intro,
+                                       test['objective'])
+
+
+def run(test, task, valgrind):
+    status, reason = run_once(test, task, False)
+    if status == 'OK' and valgrind:
+        status, valgrind_reason = run_once(test, task, True)
+        reason = valgrind_reason or reason
+    print('{:7s} {}'.format(status, describe(test)))
+    if status == 'OK' and 'no dynamic allocation' in reason:
+        CAPPED.append(test['id'])
+    if status == 'OK' and 'PEEK loads the whole file' in reason:
+        PEEK_CAPPED.append(test['id'])
+    if reason:
+        print('        ' + reason)
+    if status != 'OK':
+        tid = test['id']
+        print('        comenzi: tests/{0}/{0}.in   așteptat: tests/{0}/{0}.ref   obținut: tests/{0}/{0}.out'.format(tid))
+    return status == 'OK'
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Rulează testele temei Matrioșka unul câte unul.')
+    ap.add_argument('test', nargs='?', help='numărul testului (de exemplu 05)')
+    ap.add_argument('--valgrind', action='store_true', help='rulează și sub valgrind')
+    ap.add_argument('--first-failure', action='store_true', help='oprește-te la primul test care pică')
+    args = ap.parse_args()
+    if not BINARY.is_file():
+        print('Nu există ./matrioska. Rulați întâi `make build`.')
+        return 2
+    if not (ROOT / 'check_utils' / 'grader.py').is_file():
+        print('Lipsește check_utils/ (framework-ul checkerului). Rulați din directorul arhivei '
+              'checkerului sau, în repository, din homeworks/2026/h2.')
+        return 2
+    tests, task = load()
+    if args.first_failure:
+        for test in tests:
+            if not run(test, task, args.valgrind):
+                label = test.get('introduces_label') or test.get('introduces')
+                if label:
+                    print('\nPrima funcționalitate de verificat: {}.'.format(label))
+                return 1
+        print('\nToate cele {} de teste trec. Rulați și ./check: Valgrind pe toate testele, stilul '
+              'și README-ul.'.format(len(tests)))
+        if CAPPED:
+            print('Atenție: soluția nu folosește alocare dinamică (vedeți avertismentele), deci {} teste '
+                  'primesc doar 4/9 din punctaj: cel mult 40 din cele 90 de puncte ale checkerului.'.format(len(CAPPED)))
+        if PEEK_CAPPED:
+            print('Atenție: PEEK încarcă tot fișierul (vedeți avertismentele), deci {} teste primesc doar '
+                  '11/16 din punctaj: cel mult 61.875 din cele 90 de puncte ale checkerului.'.format(len(PEEK_CAPPED)))
+        return 0
+    if args.test is None:
+        ap.print_help()
+        return 2
+    wanted = [t for t in tests if t['id'].startswith(args.test.zfill(2)) or t['slug'] == args.test]
+    if not wanted:
+        print('Nu există testul {}.'.format(args.test))
+        return 2
+    return 0 if run(wanted[0], task, args.valgrind) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

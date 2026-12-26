@@ -1,0 +1,11 @@
+NEW usa 1 2
+RECT usa 0 0 1 2 4
+NEW casa 3 3
+PLACE casa usa 1 1 0
+DEEP casa copie
+RECT usa 0 0 1 1 7
+INFO copie.usa
+WORLD copie 0 0
+SHOW 0 0 3 3
+WORLD casa 0 0
+SHOW 0 0 3 3

@@ -1,0 +1,17 @@
+NEW a 2 2
+RECT a 0 0 2 2 1
+NEW b 10 4
+PLACE b a 0 0 0
+PLACE a a 0 0 0
+PLACE a b 0 0 0
+PLACE b a 9 0 0
+PLACE b a 0 3 0
+PLACE b a 2 0 0 4 1 2 0
+PLACE b a 1 1 0
+RECT b 0 0 10 4 2
+PLACE b a 4 0 0 2 2 2 2
+PLACE b a 3 0 0
+PLACE b a 3 2 0
+PLACE b a 8 2 0
+PLACE b a 9 2 0
+INFO b

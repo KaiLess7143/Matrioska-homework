@@ -1,0 +1,16 @@
+NEW a 4 4
+NEW b 8 8
+PLACE b a 0 0 0
+ALIAS a a2
+PLACE a2 b 0 0 0
+PLACE a b 0 0 0
+SHALLOW a a3
+PLACE a3 b 0 0 0
+PLACE b a3 4 4 0
+DEEP b b2
+PLACE b2.a b 0 0 0
+PLACE b2 b2.a 4 0 0
+PLACE b b2.a 4 0 0
+PLACE b2 b 0 4 0
+INFO b
+INFO b2

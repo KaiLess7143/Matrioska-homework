@@ -1,0 +1,5 @@
+NEW casa 3 3
+RECT casa 0 0 3 1 1
+RECT casa 1 1 1 2 2
+WORLD casa 0 0
+RENDER 0 0 3 3 1 casa.mtw

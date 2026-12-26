@@ -1,0 +1,58 @@
+Created m id 1 content 1
+Added 1 to m
+Added 2 to m
+Added 3 to m
+Created o id 2 content 2
+Added 1 to o
+Added 2 to o
+Added 3 to o
+Added 4 to o
+World o period 0 0
+010202......01......03........0203......
+....03......02......020201....02........
+..........0302................01........
+1 tile 0 0 o/1[0,0] m/1
+2 tile 0 0 o/1[0,0] m/2
+0
+3 tile 0 0 o/1[0,0] m/3
+0
+1 tile 0 0 o/2[0,0] m/1
+0
+0
+3 tile 0 0 o/3[0,0] m/3
+0
+2 tile 0 0 o/3[0,0] m/2
+1 tile 0 0 o/3[0,0] m/1
+2 tile 0 0 o/4[0,0] m/2
+3 tile 0 0 o/4[0,0] m/3
+2 tile 0 0 o/4[0,0] m/2
+0
+Created zm id 3 content 3
+Added 1 to zm
+Added 2 to zm
+Added 3 to zm
+Created zo id 4 content 4
+Added 1 to zo
+Added 2 to zo
+Added 3 to zo
+Added 4 to zo
+World zo period 0 0
+020201....0302..........03....01........
+03..........02......010202....02........
+............01................0203......
+2 tile 0 0 zo/1[0,0] zm/2
+2 tile 0 0 zo/1[0,0] zm/2
+3 tile 0 0 zo/1[0,0] zm/3
+0
+3 tile 0 0 zo/2[0,0] zm/3
+2 tile 0 0 zo/2[0,0] zm/2
+0
+0
+0
+0
+1 tile 0 0 zo/3[0,0] zm/1
+2 tile 0 0 zo/3[0,0] zm/2
+1 tile 0 0 zo/4[0,0] zm/1
+0
+2 tile 0 0 zo/4[0,0] zm/2
+0

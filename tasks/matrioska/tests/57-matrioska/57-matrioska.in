@@ -1,0 +1,9 @@
+NEW mine 3 3
+RECT mine 0 0 3 3 2
+WORLD mine 0 0
+PEEK lib.mtr 1
+PEEK lib.mtr 3
+INFO mine
+PROBE 1 1
+NEW mine2 1 1
+INFO mine2

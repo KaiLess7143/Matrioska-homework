@@ -1,0 +1,22 @@
+Created a id 1 content 1
+Added 1 to a
+Created b id 2 content 2
+Added 1 to b
+Invalid reference
+Invalid reference
+Out of frame
+Out of frame
+Added 2 to b
+Overlap with 1
+Added 3 to b
+Overlap with 2
+Overlap with 2
+Added 4 to b
+Added 5 to b
+Out of frame
+b id 2 content 2 frame 10 4 elements 5 shared 1 rects 8
+1 PLACE a 0 0 0 1 1 0 0
+2 PLACE a 2 0 0 4 1 2 0
+3 RECT 0 0 10 4 2
+4 PLACE a 3 2 0 1 1 0 0
+5 PLACE a 8 2 0 1 1 0 0

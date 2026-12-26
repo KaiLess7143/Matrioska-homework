@@ -1,0 +1,26 @@
+Created keep id 1 content 1
+Added 1 to keep
+World keep period 4 4
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Invalid file
+Cannot open missing.mtr
+keep id 1 content 1 frame 4 4 elements 1 shared 1 rects 1
+1 RECT 0 0 4 4 9
+9 tile -1 -1 keep/1
+Loaded 10 definitions, 8 contents from base.mtr
+Not found: keep
+villa id 9 content 9 frame 12 8 elements 3 shared 1 rects 16
+1 RECT 0 0 12 8 1
+2 PLACE villa.wall 0 4 0 1 1 0 0
+3 PLACE villa.stone 3 0 1 2 1 4 0
+1 tile 1 1 street/1[0,0] house/1
+Created next id 11 content 11

@@ -1,0 +1,157 @@
+Created dot id 1 content 1
+Added 1 to dot
+Created empty id 2 content 2
+Created row id 3 content 3
+Added 1 to row
+Created sq id 4 content 4
+Added 1 to sq
+Added 2 to sq
+Created holder id 5 content 5
+Added 1 to holder
+Added 2 to holder
+dot id 1 content 1 frame 1 1 elements 1 shared 1 rects 1
+1 RECT 0 0 1 1 1
+empty id 2 content 2 frame 3 3 elements 0 shared 1 rects 0
+row id 3 content 3 frame 10 1 elements 1 shared 1 rects 10
+1 PLACE dot 0 0 0 10 1 1 0
+sq id 4 content 4 frame 10 10 elements 2 shared 1 rects 101
+1 PLACE row 0 0 0 1 10 0 1
+2 RECT 0 0 10 10 2
+holder id 5 content 5 frame 20 20 elements 2 shared 1 rects 202
+1 PLACE sq 0 0 0 2 1 10 0
+2 PLACE empty 0 10 0 3 3 3 3
+Created huge id 6 content 6
+Added 1 to huge
+huge id 6 content 6 frame 1000000000000000000 1000000000000000000 elements 1 shared 1 rects 1000000000000000000
+1 PLACE row 0 0 0 1000000000 1000000000 10 1
+Created r19 id 7 content 7
+Added 1 to r19
+Created huge2 id 8 content 8
+Added 1 to huge2
+huge2 id 8 content 8 frame 1000000000000000000 1000000000000000000 elements 1 shared 1 rects 1000000000000000000
+1 PLACE r19 0 0 0 1000000000 1000000000 19 1
+Created b0 id 9 content 9
+Added 1 to b0
+Created b1 id 10 content 10
+Added 1 to b1
+Added 2 to b1
+Created b2 id 11 content 11
+Added 1 to b2
+Added 2 to b2
+Created b3 id 12 content 12
+Added 1 to b3
+Added 2 to b3
+Created b4 id 13 content 13
+Added 1 to b4
+Added 2 to b4
+Created b5 id 14 content 14
+Added 1 to b5
+Added 2 to b5
+Created b6 id 15 content 15
+Added 1 to b6
+Added 2 to b6
+Created b7 id 16 content 16
+Added 1 to b7
+Added 2 to b7
+Created b8 id 17 content 17
+Added 1 to b8
+Added 2 to b8
+Created b9 id 18 content 18
+Added 1 to b9
+Added 2 to b9
+Created b10 id 19 content 19
+Added 1 to b10
+Added 2 to b10
+Created b11 id 20 content 20
+Added 1 to b11
+Added 2 to b11
+Created b12 id 21 content 21
+Added 1 to b12
+Added 2 to b12
+Created b13 id 22 content 22
+Added 1 to b13
+Added 2 to b13
+Created b14 id 23 content 23
+Added 1 to b14
+Added 2 to b14
+Created b15 id 24 content 24
+Added 1 to b15
+Added 2 to b15
+Created b16 id 25 content 25
+Added 1 to b16
+Added 2 to b16
+Created b17 id 26 content 26
+Added 1 to b17
+Added 2 to b17
+Created b18 id 27 content 27
+Added 1 to b18
+Added 2 to b18
+Created b19 id 28 content 28
+Added 1 to b19
+Added 2 to b19
+Created b20 id 29 content 29
+Added 1 to b20
+Added 2 to b20
+Created b21 id 30 content 30
+Added 1 to b21
+Added 2 to b21
+Created b22 id 31 content 31
+Added 1 to b22
+Added 2 to b22
+Created b23 id 32 content 32
+Added 1 to b23
+Added 2 to b23
+Created b24 id 33 content 33
+Added 1 to b24
+Added 2 to b24
+Created b25 id 34 content 34
+Added 1 to b25
+Added 2 to b25
+Created b26 id 35 content 35
+Added 1 to b26
+Added 2 to b26
+Created b27 id 36 content 36
+Added 1 to b27
+Added 2 to b27
+Created b28 id 37 content 37
+Added 1 to b28
+Added 2 to b28
+Created b29 id 38 content 38
+Added 1 to b29
+Added 2 to b29
+Created b30 id 39 content 39
+Added 1 to b30
+Added 2 to b30
+Created b31 id 40 content 40
+Added 1 to b31
+Added 2 to b31
+Created b32 id 41 content 41
+Added 1 to b32
+Added 2 to b32
+Created b33 id 42 content 42
+Added 1 to b33
+Added 2 to b33
+Created b34 id 43 content 43
+Added 1 to b34
+Added 2 to b34
+Created b35 id 44 content 44
+Added 1 to b35
+Added 2 to b35
+Created b36 id 45 content 45
+Added 1 to b36
+Added 2 to b36
+Created b37 id 46 content 46
+Added 1 to b37
+Added 2 to b37
+Created b38 id 47 content 47
+Added 1 to b38
+Added 2 to b38
+Created b39 id 48 content 48
+Added 1 to b39
+Added 2 to b39
+Created b40 id 49 content 49
+Added 1 to b40
+Added 2 to b40
+b40 id 49 content 49 frame 1099511627776 1 elements 2 shared 1 rects 1099511627776
+1 PLACE b39 0 0 0 1 1 0 0
+2 PLACE b39 549755813888 0 0 1 1 0 0
