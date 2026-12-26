@@ -1,3 +1,21 @@
+
+NEW casa 4 4
+RECT casa 0 1 4 3 2 
+RECT casa 1 0 2 1 1
+PROBE 1 0
+WORLD nimeni 0 0
+WORLD casa 0 0
+PROBE 1 0
+PROBE 0 0
+PROBE 3 3
+PROBE 4 3
+PROBE -1 0
+EXIT
+WORLD nimeni 0 0
+WORLD casa 0 0
+
+
+
 NEW casa 4 4 
 NEW casa 2 2 
 NEW x 0 3 

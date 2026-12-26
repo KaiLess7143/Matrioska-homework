@@ -4,9 +4,13 @@
 #include "milestone_1.h"
 #include "generic_list.h"
 #include <string.h>
+#include "world_impl.h"
+#include "routing.h"
+
+static generic_list_t **init_all_generic_list(void);
 
 // this is the "head" will call the run command for each functions
-char route_and_run_command_by_name(input_data_t *data, generic_list_t **lists)
+char route_and_run_command_by_name(input_data_t *data, dependencies_t *DEP)
 {
 
 	// Now i am sure that all the pramas are ok an stored on the heap so
@@ -14,19 +18,23 @@ char route_and_run_command_by_name(input_data_t *data, generic_list_t **lists)
 
 	char return_value = '0';
 	if (strcmp(data->name, "NEW") == 0) {
-		return_value = run_new(data, lists[0]);
+		return_value = run_new(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "RECT") == 0) {
-		return_value = run_rect(data, lists[0]);
+		return_value = run_rect(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "PLACE") == 0) {
 		// TO DO: the logic of 5 or 9
 	} else if (strcmp(data->name, "ERASE") == 0) {
 	} else if (strcmp(data->name, "INFO") == 0) {
+		return_value = run_info(data, DEP->lists[0]);
+
 	} else if (strcmp(data->name, "PROBE") == 0) {
+		return_value = run_probe(data, DEP->WORLD);
 	} else if (strcmp(data->name, "ALIAS") == 0) {
 	} else if (strcmp(data->name, "SHALLOW") == 0) {
 	} else if (strcmp(data->name, "DEEP") == 0) {
 	} else if (strcmp(data->name, "DROP") == 0) {
 	} else if (strcmp(data->name, "WORLD") == 0) {
+		return_value = run_world(data, DEP->lists[0], DEP->WORLD);
 	} else if (strcmp(data->name, "SHOW") == 0) {
 	} else if (strcmp(data->name, "RENDER") == 0) {
 	} else if (strcmp(data->name, "SAVE") == 0) {
@@ -40,7 +48,14 @@ char route_and_run_command_by_name(input_data_t *data, generic_list_t **lists)
 	return return_value;
 }
 
-generic_list_t **
+dependencies_t get_dependencies(void)
+{
+	generic_list_t **lists = init_all_generic_list();
+	world_t *WORLD = init_world();
+	return (dependencies_t){lists, WORLD};
+}
+
+static generic_list_t **
 init_all_generic_list(void) // al the list are initialized and the are store in
 							// order from the route (ex 0 - NEW , 1 - RECT, etc
 							// ) it depends now if a need for all of them

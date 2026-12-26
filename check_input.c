@@ -9,6 +9,9 @@
 
 static char new(input_data_t *T);
 static char rect(input_data_t *T);
+static char info(input_data_t *T);
+static char world(input_data_t *T);
+static char probe(input_data_t *T);
 static void change_from_string_to_long_in_param_list(void **p, long value);
 static char name_regex(const char *text);
 static char number_regex(const char *text);
@@ -31,12 +34,15 @@ char check_if_params_are_correct(input_data_t *T)
 		// TO DO: the logic of 5 or 9
 	} else if (strcmp(T->name, "ERASE") == 0) {
 	} else if (strcmp(T->name, "INFO") == 0) {
+		return info(T);
 	} else if (strcmp(T->name, "PROBE") == 0) {
+		return probe(T);
 	} else if (strcmp(T->name, "ALIAS") == 0) {
 	} else if (strcmp(T->name, "SHALLOW") == 0) {
 	} else if (strcmp(T->name, "DEEP") == 0) {
 	} else if (strcmp(T->name, "DROP") == 0) {
 	} else if (strcmp(T->name, "WORLD") == 0) {
+		return world(T);
 	} else if (strcmp(T->name, "SHOW") == 0) {
 	} else if (strcmp(T->name, "RENDER") == 0) {
 	} else if (strcmp(T->name, "SAVE") == 0) {
@@ -91,6 +97,50 @@ static char rect(input_data_t *T)
 		}
 	}
 	for (int i = 1; i < 6; ++i) {
+		long N = string_to_number(T->param_list[i]);
+		change_from_string_to_long_in_param_list(&T->param_list[i], N);
+	}
+
+	return '1';
+}
+
+static char info(input_data_t *T)
+{
+	// need to check just the name
+	if (name_regex(T->param_list[0]) == '0') {
+		return '0';
+	}
+	return '1';
+}
+
+static char world(input_data_t *T)
+{
+	// first param the name, the rest numbers
+	if (name_regex(T->param_list[0]) == '0') {
+		return '0';
+	}
+	for (int i = 1; i < 3; ++i) {
+		if (number_regex((char *)T->param_list[i]) == '0') {
+			return '0';
+		}
+	}
+	for (int i = 1; i < 3; ++i) {
+		long N = string_to_number(T->param_list[i]);
+		change_from_string_to_long_in_param_list(&T->param_list[i], N);
+	}
+
+	return '1';
+}
+
+static char probe(input_data_t *T)
+{
+	// 2 params both numbers
+	for (int i = 0; i < 2; ++i) {
+		if (number_regex((char *)T->param_list[i]) == '0') {
+			return '0';
+		}
+	}
+	for (int i = 0; i < 2; ++i) {
 		long N = string_to_number(T->param_list[i]);
 		change_from_string_to_long_in_param_list(&T->param_list[i], N);
 	}

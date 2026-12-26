@@ -221,7 +221,7 @@ char run_rect(input_data_t *input_data, generic_list_t *news_list)
 	}
 	// name not found
 	if (id == -1) {
-		print_rect_name_not_found(name);
+		print_name_not_found(name);
 		free_input_data(input_data);
 		return '2'; // just continue
 	}

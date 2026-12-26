@@ -9,7 +9,7 @@
 void start_reading()
 {
 	char BUFF[1030];
-	generic_list_t **lists = init_all_generic_list();
+	dependencies_t DEP = get_dependencies();
 	while (fgets(BUFF, sizeof(BUFF), stdin) != NULL) {
 		input_data_t input_data = process_string(BUFF); // process string
 
@@ -28,13 +28,13 @@ void start_reading()
 			continue;
 		}
 
-		char output = route_and_run_command_by_name(&input_data, lists);
+		char output = route_and_run_command_by_name(&input_data, &DEP);
 
 		if (output == '2') {
 			continue;
 		}
 	}
-	FREE_ALL(lists);
+	FREE_ALL(DEP.lists);
 }
 
 int main(void)

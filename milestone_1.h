@@ -45,3 +45,22 @@ char run_new(input_data_t *input_data, generic_list_t *news_list);
 char run_rect(input_data_t *input_data, generic_list_t *news_list);
 
 #endif
+
+#ifndef INFO_FUNC
+#define INFO_FUNC
+
+#include "generic_list.h"
+
+char run_info(input_data_t *input_data, generic_list_t *news_list);
+
+#endif
+
+#ifndef PROBE_FUNC
+#define PROBE_FUNC
+
+#include "process_check_input.h"
+#include "world_impl.h"
+
+char run_probe(input_data_t *input_data, world_t *WORLD);
+
+#endif

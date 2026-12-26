@@ -1,6 +1,7 @@
 // Copyright Grigore Victor 315CA
 
 #include "print_func.h"
+#include "milestone_1.h"
 #include <stdio.h>
 
 void print_unknow_err(const char *where)
@@ -28,7 +29,7 @@ void print_new_success(const char *name, const int *id, const int *cid)
 	printf("Created %s id %d content %d\n", name, *id, *cid);
 }
 
-void print_rect_name_not_found(const char *name)
+void print_name_not_found(const char *name)
 {
 	printf("Not found: %s\n", name);
 }
@@ -37,7 +38,44 @@ void print_rect_out_of_frame(void)
 {
 	printf("Out of frame\n");
 }
+
 void print_rect_success(const char *name, const int *id)
 {
 	printf("Added %d to %s\n", *id, name);
+}
+
+void print_info_new_obj_details(const char *name, const int *id, const int *cid,
+								const long *W, const long *H,
+								const int *elements, const int shared,
+								const int *rects) // share its not complete
+{
+	printf("%s id %d content %d frame %ld %ld elements %d shared %d rects %d\n",
+		   name, *id, *cid, *W, *H, *elements, shared, *rects);
+}
+
+void print_info_rect_details(const rect_obj_t *rect, const int K)
+{
+	printf("%d RECT %ld %ld %ld %ld %ld\n", K, *rect->x, *rect->y, *rect->w,
+		   *rect->h, *rect->col);
+}
+
+void print_world_success(const char *name, const long *Px, const long *Py)
+{
+	printf("World %s period %ld %ld\n", name, *Px, *Py);
+}
+
+void print_probe_success(const long col, const int tx, const int ty,
+						 const char *name, const int *rect_id)
+{
+	// road is not done
+	if (col == 0) {
+		printf("0\n");
+	} else {
+		printf("%ld tile %d %d %s/%d\n", col, tx, ty, name, *rect_id);
+	}
+}
+
+void print_no_world(void)
+{
+	printf("No world\n");
 }
