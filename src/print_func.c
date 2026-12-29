@@ -34,7 +34,7 @@ void print_name_not_found(const char *name)
 	printf("Not found: %s\n", name);
 }
 
-void print_rect_out_of_frame(void)
+void print_out_of_frame(void)
 {
 	printf("Out of frame\n");
 }
@@ -59,23 +59,49 @@ void print_info_rect_details(const rect_obj_t *rect, const int K)
 		   *rect->h, *rect->col);
 }
 
+void print_info_place_details(const place_obj_t *place, const int K)
+{
+
+	printf("%d PLACE %s %ld %ld %ld %ld %ld %ld %ld", K, place->component_name,
+		   place->x, place->y, place->o, place->cols, place->rows, place->px,
+		   place->py);
+}
+
 void print_world_success(const char *name, const long *Px, const long *Py)
 {
 	printf("World %s period %ld %ld\n", name, *Px, *Py);
 }
 
-void print_probe_success(const long col, const int tx, const int ty,
-						 const char *name, const int *rect_id)
+void print_probe_success(const int col, const int tx, const int ty,
+						 const generic_list_t *path_output)
 {
 	// road is not done
 	if (col == 0) {
 		printf("0\n");
 	} else {
-		printf("%ld tile %d %d %s/%d\n", col, tx, ty, name, *rect_id);
+		printf("%ld tile %d %d ", col, tx, ty);
+		for (int i = 0; i < path_output->count; ++i) {
+			char *s = (char *)get_item_at_index(path_output, i);
+			if (i != (path_output->count - 1)) {
+				printf("%s ", s);
+			} else {
+				printf("%s\n", s);
+			}
+		}
 	}
 }
 
 void print_no_world(void)
 {
 	printf("No world\n");
+}
+
+void print_invalid_reference(void)
+{
+	printf("Invalid reference\n");
+}
+
+void print_overlap(const char *K)
+{
+	printf("Overlap with %c", K);
 }

@@ -1,7 +1,6 @@
 // Copyright Grigore Victor 315CA
 
 #include "process_check_input.h"
-#include "print_func.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -32,7 +31,7 @@ char check_if_params_are_correct(input_data_t *T)
 	} else if (strcmp(T->name, "RECT") == 0) {
 		return rect(T);
 	} else if (strcmp(T->name, "PLACE") == 0) {
-		// TO DO: the logic of 5 or 9
+		return place(T);
 	} else if (strcmp(T->name, "ERASE") == 0) {
 	} else if (strcmp(T->name, "INFO") == 0) {
 		return info(T);
@@ -55,6 +54,7 @@ char check_if_params_are_correct(input_data_t *T)
 		exit(1); // the name check should arleady be done so if we are
 				 // here smt went wrong
 	}
+	return '0';
 }
 
 // i will use simple names cuz this function are private only in this .c so no
@@ -159,6 +159,65 @@ static char show(input_data_t *T)
 		}
 	}
 	for (int i = 0; i < 4; ++i) {
+		long N = string_to_number(T->param_list[i]);
+		change_from_string_to_long_in_param_list(&T->param_list[i], N);
+	}
+
+	return '1';
+}
+
+static char place(input_data_t *T)
+{
+
+	// check first for 5 param then need to be sure if the next four all are
+	// NULL if not check for number
+
+	// first two are names the rest of all are numbers
+	if (name_regex(T->param_list[0]) == '0' ||
+		name_regex(T->param_list[1]) == '0') {
+		return '0';
+	}
+
+	// check if the short form or long ( 0, 1, 2, 3, 4, 5, 6, 7, 8)
+	char is_short_from = '0';
+	if (T->param_list[5] == NULL && T->param_list[6] == NULL &&
+		T->param_list[7] == NULL && T->param_list[8] == NULL) {
+		is_short_from = '1';
+	}
+
+	if (is_short_from == '1') {
+		// put the default values
+		// cols rows px py (1, 1, 0, 0)
+		long *cols = malloc(sizeof(long));
+		long *rows = malloc(sizeof(long));
+		long *px = malloc(sizeof(long));
+		long *py = malloc(sizeof(long));
+
+		if (!cols || !rows || !px || !py) {
+			free(cols);
+			free(rows);
+			free(px);
+			free(py);
+			return '0';
+		}
+
+		*cols = 1;
+		*rows = 1;
+		*px = 0;
+		*py = 0;
+
+		T->param_list[5] = cols;
+		T->param_list[6] = rows;
+		T->param_list[7] = px;
+		T->param_list[8] = py;
+	}
+
+	for (int i = 2; i < (is_short_from == '0') ? 9 : 5; ++i) {
+		if (number_regex((char *)T->param_list[i]) == '0') {
+			return '0';
+		}
+	}
+	for (int i = 2; i < (is_short_from == '0') ? 9 : 5; ++i) {
 		long N = string_to_number(T->param_list[i]);
 		change_from_string_to_long_in_param_list(&T->param_list[i], N);
 	}

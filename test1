@@ -5,7 +5,7 @@ RECT casa 1 0 2 1 1
 RECT casa 1 2 1 1 13
 WORLD casa 0 0
 SHOW -1 -1 6 6
-EXIT
+
 PROBE 1 0
 WORLD nimeni 0 0
 WORLD casa 0 0

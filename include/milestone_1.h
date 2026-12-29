@@ -1,28 +1,17 @@
 // Copyright Grigore Victor
 
-#ifndef NEW_FUNC
-#define NEW_FUNC
+// The definiton of all functions that is required for M1
 
+#ifndef MILESTONE_1_H
+#define MILESTONE_1_H
+
+#include "data_types.h"
 #include "generic_list.h"
+#include "print_func.h"
+#include "name_list.h"
 #include "process_check_input.h"
-// NEW function, but i now it is not a function
 
-// define the element for the list of new's elements
-typedef struct {
-	long *x, *y, *w, *h, *col;
-	int id; // i could use the count to print but i am not sure at this point in
-			// hm if it will be the only case so i added
-} rect_obj_t;
-
-// define object of new
-typedef struct {
-	rect_obj_t *list;
-	char *name;
-	long *W, *H;
-	int id, cid;
-	int rect_count, rect_capacity;
-
-} new_obj_t;
+// New definitions
 
 char create_new(
 	char *name, long *W, long *H,
@@ -42,35 +31,30 @@ void free_news_pointer_list(
 
 char run_new(input_data_t *input_data, generic_list_t *news_list);
 
+// ...................................................................
+
+// RECT definitions
 char run_rect(input_data_t *input_data, generic_list_t *news_list);
 
-#endif
+int get_rect_place_id(void);
 
-#ifndef INFO_FUNC
-#define INFO_FUNC
+// ...................................................................
 
-#include "generic_list.h"
-
+// INFO definitions
 char run_info(input_data_t *input_data, generic_list_t *news_list);
 
-#endif
+// ...................................................................
 
-#ifndef PROBE_FUNC
-#define PROBE_FUNC
-
-#include "process_check_input.h"
-#include "world_impl.h"
-
+// PROBE definitions
 char run_probe(input_data_t *input_data, world_t *WORLD);
 
-#endif
+// ...................................................................
 
-#ifndef SHOW_FUNC
-#define SHOW_FUNC
-
-#include "print_func.h"
-#include "world_impl.h"
-
+// SHOW definitions
 char run_show(input_data_t *input_data, world_t *WORLD);
+
+// ...................................................................
+
+void free_input_data(input_data_t *T);
 
 #endif

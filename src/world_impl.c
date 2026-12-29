@@ -6,9 +6,6 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "milestone_1.h"
-#include "generic_list.h"
-#include "print_func.h"
 #include "world_impl.h"
 
 world_t *init_world(void)
@@ -80,3 +77,4 @@ char run_world(input_data_t *input_data, generic_list_t *news_list,
 
 	return '0';
 }
+

@@ -2,12 +2,15 @@
 # Example Makefile for the Matrioska homework: `make build` must produce ./matrioska.
 
 CC=gcc
-CFLAGS=-g -Wall -Wextra -std=c99
+CFLAGS=-g -Wall -Wextra -std=c99 -Iinclude #Iinclude to look in the /include dir for .h
+
+SRC= $(wildcard src/*/*.c src/*.c) #to look in src/ but also in subdir of src 
+HDR= $(wildcard include/*.h)
 
 build: matrioska
 
-matrioska: $(wildcard *.c) $(wildcard *.h)
-	$(CC) $(CFLAGS) $(wildcard *.c) -o matrioska
+matrioska: $(SRC) $(HDR)
+	$(CC) $(CFLAGS) $(SRC) -o matrioska
 
 # Submission archive, named as in the course rules: Grupa_Nume_Prenume_Tema2.zip.
 # Put your group and name here, e.g. ARCHIVE=311CA_Popescu_Ion_Tema2.zip

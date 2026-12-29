@@ -10,14 +10,7 @@
 #ifndef GENERIC_LIST
 #define GENERIC_LIST
 
-typedef struct {
-
-	void *list; // i want to learn more so i will make it a continues list
-	int count;
-	int capacity;
-	size_t item_size; // so i need the item size to get each element
-
-} generic_list_t;
+#include "data_types.h"
 
 void generic_init_list(generic_list_t *list, const size_t item_size);
 

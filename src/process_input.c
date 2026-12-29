@@ -44,8 +44,8 @@ static input_info_t check_valid_name(char *name)
 	} else if (strcmp(name, "RECT") == 0) {
 		return (input_info_t){6, '1'};
 	} else if (strcmp(name, "PLACE") == 0) {
-		// TO DO: the logic of 5 or 9
-		return (input_info_t){5, '1'};
+		// we return 9 and we will put the default if it is a simple format
+		return (input_info_t){9, '1'};
 	} else if (strcmp(name, "ERASE") == 0) {
 		return (input_info_t){2, '1'};
 	} else if (strcmp(name, "INFO") == 0) {

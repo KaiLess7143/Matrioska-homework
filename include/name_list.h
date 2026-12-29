@@ -6,11 +6,7 @@
 #ifndef NAME_LIST
 #define NAME_LIST
 
-typedef struct {
-	char **list;
-	int count;
-	int capacity;
-} name_list_t;
+#include "data_types.h"
 
 void init_list(name_list_t *list);
 
