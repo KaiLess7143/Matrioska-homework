@@ -39,18 +39,18 @@ void print_out_of_frame(void)
 	printf("Out of frame\n");
 }
 
-void print_rect_success(const char *name, const int *id)
+void print_rect_success(const char *name, const int id)
 {
-	printf("Added %d to %s\n", *id, name);
+	printf("Added %d to %s\n", id, name);
 }
 
 void print_info_new_obj_details(const char *name, const int *id, const int *cid,
 								const long *W, const long *H,
 								const int *elements, const int shared,
-								const int *rects) // share its not complete
+								const int rects) // share its not complete
 {
 	printf("%s id %d content %d frame %ld %ld elements %d shared %d rects %d\n",
-		   name, *id, *cid, *W, *H, *elements, shared, *rects);
+		   name, *id, *cid, *W, *H, *elements, shared, rects);
 }
 
 void print_info_rect_details(const rect_obj_t *rect, const int K)
@@ -62,9 +62,9 @@ void print_info_rect_details(const rect_obj_t *rect, const int K)
 void print_info_place_details(const place_obj_t *place, const int K)
 {
 
-	printf("%d PLACE %s %ld %ld %ld %ld %ld %ld %ld", K, place->component_name,
-		   place->x, place->y, place->o, place->cols, place->rows, place->px,
-		   place->py);
+	printf("%d PLACE %s %ld %ld %ld %ld %ld %ld %ld\n", K,
+		   place->component_name, *place->x, *place->y, *place->o, *place->cols,
+		   *place->rows, *place->px, *place->py);
 }
 
 void print_world_success(const char *name, const long *Px, const long *Py)
@@ -79,9 +79,9 @@ void print_probe_success(const int col, const int tx, const int ty,
 	if (col == 0) {
 		printf("0\n");
 	} else {
-		printf("%ld tile %d %d ", col, tx, ty);
+		printf("%d tile %d %d ", col, tx, ty);
 		for (int i = 0; i < path_output->count; ++i) {
-			char *s = (char *)get_item_at_index(path_output, i);
+			char *s = *(char **)get_item_at_index(path_output, i);
 			if (i != (path_output->count - 1)) {
 				printf("%s ", s);
 			} else {
@@ -101,7 +101,12 @@ void print_invalid_reference(void)
 	printf("Invalid reference\n");
 }
 
-void print_overlap(const char *K)
+void print_overlap(const char K)
 {
-	printf("Overlap with %c", K);
+	printf("Overlap with %c\n", K);
+}
+
+void print_place_success(const char *name, const int id)
+{
+	printf("Added %d to %s\n", id, name);
 }

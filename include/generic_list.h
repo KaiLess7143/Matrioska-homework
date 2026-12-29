@@ -18,6 +18,6 @@ int generic_add_item(generic_list_t *list, const void *item);
 
 void generic_free_list(generic_list_t *list);
 
-void *get_item_at_index(generic_list_t *list, const int id);
+void *get_item_at_index(const generic_list_t *list, const int id);
 
 #endif

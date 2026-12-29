@@ -52,7 +52,8 @@ struct new_obj {
 	long *W, *H;
 	place_fingerprints_t *place_fingerprints_list;
 	int plf_count, plf_capacity; // plf = place_fingerprints
-	int id, cid, rects;
+	int id, cid;
+	long rects;
 	int list_count, list_capacity;
 };
 //  init new obj {NULL, name, W, H, NULL, 0, 0, -1, -1, 0, 0, 0};

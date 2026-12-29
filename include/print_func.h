@@ -22,13 +22,13 @@ void print_name_not_found(const char *name);
 
 void print_out_of_frame(void);
 
-void print_rect_success(const char *name, const int *id);
+void print_rect_success(const char *name, const int id);
 
 // INFO
 void print_info_new_obj_details(const char *name, const int *id, const int *cid,
 								const long *W, const long *H,
 								const int *elements, const int shared,
-								const int *rects);
+								const int rects);
 
 void print_info_rect_details(const rect_obj_t *rect, const int K);
 
@@ -51,5 +51,9 @@ void print_no_world(void);
 // -----------------------------------------------------------------
 
 void print_invalid_reference(void);
+
+void print_overlap(const char K);
+
+void print_place_success(const char *name, const int id);
 
 #endif

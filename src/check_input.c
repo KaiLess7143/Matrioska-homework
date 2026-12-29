@@ -12,6 +12,7 @@ static char info(input_data_t *T);
 static char world(input_data_t *T);
 static char probe(input_data_t *T);
 static char show(input_data_t *T);
+static char place(input_data_t *T);
 static void change_from_string_to_long_in_param_list(void **p, long value);
 static char name_regex(const char *text);
 static char number_regex(const char *text);
@@ -212,12 +213,12 @@ static char place(input_data_t *T)
 		T->param_list[8] = py;
 	}
 
-	for (int i = 2; i < (is_short_from == '0') ? 9 : 5; ++i) {
+	for (int i = 2; i < ((is_short_from == '0') ? 9 : 5); ++i) {
 		if (number_regex((char *)T->param_list[i]) == '0') {
 			return '0';
 		}
 	}
-	for (int i = 2; i < (is_short_from == '0') ? 9 : 5; ++i) {
+	for (int i = 2; i < ((is_short_from == '0') ? 9 : 5); ++i) {
 		long N = string_to_number(T->param_list[i]);
 		change_from_string_to_long_in_param_list(&T->param_list[i], N);
 	}

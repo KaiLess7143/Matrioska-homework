@@ -156,7 +156,6 @@ static void free_new_obj(new_obj_t *obj)
 		} else {
 			place_obj_t *place = (place_obj_t *)obj->list[i].rp_struct;
 			// we do not free the news object cuz that a copy
-			free(place->component_name);
 			free(place->x);
 			free(place->y);
 			free(place->o);
@@ -165,7 +164,7 @@ static void free_new_obj(new_obj_t *obj)
 			free(place->px);
 			free(place->py);
 			free(place->end_x);
-			feee(place->end_y);
+			free(place->end_y);
 			free(place);
 		}
 	}

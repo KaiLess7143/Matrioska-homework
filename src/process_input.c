@@ -164,7 +164,9 @@ input_data_t process_string(char *BUFF)
 		}
 	}
 	// check to not have less params
-	if (count_param < out.param_len) {
+	// exception: PLACE accepts short form (5 params) or long form (9 params)
+	if (count_param < out.param_len &&
+		!(strcmp(input_data.name, "PLACE") == 0 && count_param == 5)) {
 		// again simulate error an prin invalid command
 		print_invalid_command();
 		// and now we need to free the allocated memory

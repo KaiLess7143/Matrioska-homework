@@ -1,13 +1,23 @@
 // Copyright Grigore Victor 315CA
 
-#include "data_types.h"
-#include "generic_list.h"
-#include "print_func.h"
-#include "process_check_input.h"
 #include <string.h>
-#include "milestone_1.h"
+#include "place_impl.h"
+
 #define L 1000000000
-#define LL 1000000000000000000
+#define LIMIT 1000000000000000000LL
+
+static new_obj_t *find_name_in_news_list(char *name, generic_list_t *news_list);
+
+static char add_fingerprint_to_list(new_obj_t *obj, long *stx, long *sty,
+									long *enx, long *eny, int id);
+
+static char add_place_to_list(place_obj_t *place_obj, new_obj_t *obj);
+
+static char is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
+						 long *our_start_x, long *our_start_y, long *our_end_x,
+						 long *our_end_y);
+
+static void rotate_frame(long *W, long *H, long *o);
 
 char run_place(input_data_t *input_data, generic_list_t *news_list)
 {
@@ -58,14 +68,19 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 		return '2';
 	}
 
-	if (!((*place_cols > 1 && place_px >= *child_obj->W) ||
+	// but here we need to rotate the W H to check if it stays in the range
+	long child_W = *child_obj->W;
+	long child_H = *child_obj->H;
+	rotate_frame(&child_W, &child_H, place_o);
+
+	if (!((*place_cols > 1 && *place_px >= child_W) ||
 		  (*place_cols == 1 && *place_px == 0))) {
 		print_invalid_argument();
 		free_input_data(input_data);
 		return '2';
 	}
 
-	if (!((*place_rows > 1 && place_py >= *child_obj->H) ||
+	if (!((*place_rows > 1 && *place_py >= child_H) ||
 		  (*place_rows == 1 && *place_py == 0))) {
 		print_invalid_argument();
 		free_input_data(input_data);
@@ -74,7 +89,7 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 
 	// 4. invalid reference cid(parent) > cid(child)
 
-	if (parent_obj->cid > child_obj->cid) {
+	if (parent_obj->cid <= child_obj->cid) {
 		print_invalid_reference();
 		free_input_data(input_data);
 		return '2';
@@ -92,29 +107,24 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 		return '2';
 	}
 
-	long new_W = *parent_obj->W - *child_obj->W - *place_x;
-	if (place_cols == 1 &&
-		new_W < 0) { // if cols = 1 do not divee by zero we can check if new_W
-					 // is bigger than zero
+	// same here put the child rotate W and H
+	long new_W = *parent_obj->W - child_W - *place_x;
+	if (new_W < 0) {
 		print_out_of_frame();
 		free_input_data(input_data);
 		return '2';
-	}
-	if (!((*place_cols - 1) <= new_W / *place_px)) {
+	} else if (*place_cols > 1 && !((*place_cols - 1) <= new_W / *place_px)) {
 		print_out_of_frame();
 		free_input_data(input_data);
 		return '2';
 	}
 
-	long new_H = *parent_obj->H - *child_obj->H - *place_y;
-	if (place_rows == 1 &&
-		new_H < 0) { // if cols = 1 do not divee by zero we can check if new_W
-					 // is bigger than zero
+	long new_H = *parent_obj->H - child_H - *place_y;
+	if (new_H < 0) {
 		print_out_of_frame();
 		free_input_data(input_data);
 		return '2';
-	}
-	if (!((*place_rows - 1) <= new_H / *place_py)) {
+	} else if (*place_rows > 1 && !((*place_rows - 1) <= new_H / *place_py)) {
 		print_out_of_frame();
 		free_input_data(input_data);
 		return '2';
@@ -124,9 +134,9 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 	// product do not exceed long format)
 
 	// calculating the coord for the "amprenta"
-
-	long end_x = *place_x + (*place_cols - 1) * *place_px + *child_obj->W;
-	long end_y = *place_y + (*place_rows - 1) * *place_py + *child_obj->H;
+	// same her for rotation
+	long end_x = *place_x + (*place_cols - 1) * *place_px + child_W;
+	long end_y = *place_y + (*place_rows - 1) * *place_py + child_H;
 
 	// last check before ok need to check overlap
 	// going to check the list of fingerprints in the parent new_object
@@ -211,17 +221,22 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 
 	long place_rects = 0;
 	if (child_obj->rects) {
-		if (*place_cols <= LL / *place_rows / child_obj->rects) {
+		if (*place_cols <= LIMIT / *place_rows / child_obj->rects) {
 			place_rects = *place_cols * *place_rows * child_obj->rects;
 		}
 	}
-	if (parent_obj->rects < LL)
+	if (parent_obj->rects < LIMIT)
 		parent_obj->rects += place_rects;
-	if (parent_obj->rects >= LL) {
-		parent_obj->rects = LL;
+	if (parent_obj->rects >= LIMIT) {
+		parent_obj->rects = LIMIT;
 	}
 
 	// finaly all done
+	free(input_data->param_list[0]);
+	free(input_data->param_list[1]);
+
+	print_place_success(parent_obj->name, parent_obj->list_count);
+
 	return '0';
 }
 
@@ -299,8 +314,8 @@ static char is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
 		long i_start_x = *plf_list[i].start_x;
 		long i_start_y = *plf_list[i].start_y;
 
-		if ((our_start_x >= i_end_x) || (our_end_x <= i_start_x) ||
-			(our_start_y >= i_end_y) || (our_end_y <= i_start_y)) {
+		if (!((*our_start_x >= i_end_x) || (*our_end_x <= i_start_x) ||
+			  (*our_start_y >= i_end_y) || (*our_end_y <= i_start_y))) {
 			return plf_list[i].place_id;
 		}
 	}
@@ -312,7 +327,7 @@ static new_obj_t *find_name_in_news_list(char *name, generic_list_t *news_list)
 	// return the obj if it found it or NULL if doesnt exist
 	new_obj_t *obj = NULL;
 	for (int i = 0; i < news_list->count; ++i) {
-		new_obj_t *obj = (new_obj_t *)get_item_at_index(news_list, i);
+		obj = (new_obj_t *)get_item_at_index(news_list, i);
 		if (obj) { // fallback in case of obj being null
 			if (strcmp(name, obj->name) == 0) {
 				return obj;
@@ -320,4 +335,16 @@ static new_obj_t *find_name_in_news_list(char *name, generic_list_t *news_list)
 		}
 	}
 	return NULL;
+}
+
+static void rotate_frame(long *W, long *H, long *o)
+{
+	if (*o == 0 || *o == 2 || *o == 4 || *o == 6) {
+		return; // W,H remain the same
+	} else {
+		// swap values
+		long tmp = *W;
+		*W = *H;
+		*H = tmp;
+	}
 }

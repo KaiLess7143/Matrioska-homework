@@ -48,6 +48,8 @@ char run_info(input_data_t *input_data, generic_list_t *news_list);
 // PROBE definitions
 char run_probe(input_data_t *input_data, world_t *WORLD);
 
+int get_color(long *u, long *v, new_obj_t *obj, generic_list_t *output_list);
+
 // ...................................................................
 
 // SHOW definitions

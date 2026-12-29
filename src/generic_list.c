@@ -63,11 +63,13 @@ int generic_add_item(generic_list_t *list, const void *item)
 void generic_free_list(generic_list_t *list)
 {
 	free(list->list);
+	list->list = NULL;
+	list->count = 0;
 }
 
 // id is the index (if we see the normal allocation list[i]) cuz id is unique on
 // every function will also be the index
-void *get_item_at_index(generic_list_t *list, const int id)
+void *get_item_at_index(const generic_list_t *list, const int id)
 {
 
 	if (list->count <= id || id < 0) { // out of bounds

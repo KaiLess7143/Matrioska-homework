@@ -6,6 +6,7 @@
 #include <string.h>
 #include "world_impl.h"
 #include "routing.h"
+#include "place_impl.h"
 
 static generic_list_t **init_all_generic_list(void);
 
@@ -22,7 +23,7 @@ char route_and_run_command_by_name(input_data_t *data, dependencies_t *DEP)
 	} else if (strcmp(data->name, "RECT") == 0) {
 		return_value = run_rect(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "PLACE") == 0) {
-		// TO DO: the logic of 5 or 9
+		return_value = run_place(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "ERASE") == 0) {
 	} else if (strcmp(data->name, "INFO") == 0) {
 		return_value = run_info(data, DEP->lists[0]);

@@ -32,7 +32,7 @@ char run_info(input_data_t *input_data, generic_list_t *news_list)
 	free(input_data->param_list[0]);
 
 	print_info_new_obj_details(obj->name, &obj->id, &obj->cid, obj->W, obj->H,
-							   &obj->list_count, 1, &obj->rects);
+							   &obj->list_count, 1, obj->rects);
 
 	for (int k = 0; k < obj->list_count; ++k) {
 		// now check if is the place or rect

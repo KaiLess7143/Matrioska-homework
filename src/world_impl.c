@@ -77,4 +77,3 @@ char run_world(input_data_t *input_data, generic_list_t *news_list,
 
 	return '0';
 }
-

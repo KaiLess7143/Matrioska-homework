@@ -4,6 +4,7 @@
 #include "milestone_1.h"
 #include <stdio.h>
 
+/*
 static long get_min(long a, long b)
 {
 	return (a > b) ? b : a;
@@ -13,6 +14,8 @@ static long get_max(long a, long b)
 {
 	return (a > b) ? a : b;
 }
+
+*/
 
 char run_show(input_data_t *input_data, world_t *WORLD)
 {
@@ -71,40 +74,20 @@ char run_show(input_data_t *input_data, world_t *WORLD)
 	// allocation done
 
 	// now iterating throw rects list
-	rect_obj_t *rect_list = WORLD->obj->list;
-	for (int i = 0; i < WORLD->obj->rect_count; ++i) {
-		// check rect in bound
-		// rect has in: x y w h {we have more cases: 1. complety out of
-		// bound, 2.partialy in, 3.totaly in}
-		// calculating the intersection beetween [rx1, rx2) x [ry1, ry2) and the
-		// window [in_x, in_x + in_w) x [in_y, in_y + in_h)
-		long rx1 = *rect_list[i].x;
-		long ry1 = *rect_list[i].y;
-		long rx2 = rx1 + *rect_list[i].w;
-		long ry2 = ry1 + *rect_list[i].h;
-
-		// init the starting point strat_c is the max beetwen our starting
-		// window and the rect strating point  (same for lines), but for the end
-		// is the minim, it is very import that we stay in bound of the matrix
-
-		long start_c = get_max(rx1, in_x);
-		long end_c = get_min(rx2, in_x + in_w);
-		long start_l = get_max(ry1, in_y);
-		long end_l = get_min(ry2, in_y + in_h);
-
-		// out of bound (no intersection)
-		if (start_c >= end_c || start_l >= end_l) {
-			continue;
+	// after adding place i realized that i could just use probe for each sell
+	// to get the color cuz probe searc in order so i know is the real color and
+	// with place that can extend in depth it will be more timeconsuming to
+	// iterate throw all of them
+	for (long i = in_y; i < in_y + in_h; ++i) {
+		if (i < 0 || i >= *WORLD->obj->H) {
+			continue; // fallback in case of overflow
 		}
-
-		// so in our case H - is the lines and W - is cols
-		short color = (short)(*(long *)rect_list[i].col);
-		for (long l = start_l; l < end_l; ++l) {
-			for (long c = start_c; c < end_c; ++c) {
-				// do not forget to offset for out matrix that index start from
-				// 0: offset is minus the value of the window starting point
-				mat[l - in_y][c - in_x] = color;
+		for (long j = in_x; j < in_x + in_w; ++j) {
+			if (j < 0 || j >= *WORLD->obj->W) {
+				continue; // fallback in case of overflow
 			}
+			short color = get_color(&j, &i, WORLD->obj, NULL);
+			mat[i - in_y][j - in_x] = color;
 		}
 	}
 
@@ -126,4 +109,3 @@ char run_show(input_data_t *input_data, world_t *WORLD)
 	free(mat);
 	return '0';
 }
-
