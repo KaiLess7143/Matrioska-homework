@@ -78,15 +78,21 @@ char run_show(input_data_t *input_data, world_t *WORLD)
 	// to get the color cuz probe searc in order so i know is the real color and
 	// with place that can extend in depth it will be more timeconsuming to
 	// iterate throw all of them
+
 	for (long i = in_y; i < in_y + in_h; ++i) {
-		if (i < 0 || i >= *WORLD->obj->H) {
-			continue; // fallback in case of overflow
-		}
 		for (long j = in_x; j < in_x + in_w; ++j) {
-			if (j < 0 || j >= *WORLD->obj->W) {
-				continue; // fallback in case of overflow
+			long tx = 0, ty = 0;
+			long rx = j; // x = col
+			long ry = i; // y = line
+
+			calculate_coord_with_period(WORLD, &tx, &ty, &rx, &ry);
+
+			if (rx < 0 || rx >= *WORLD->obj->content->W || ry < 0 ||
+				ry >= *WORLD->obj->content->H) {
+				continue; // fallback
 			}
-			short color = get_color(&j, &i, WORLD->obj, NULL);
+
+			short color = get_color(&rx, &ry, WORLD->obj, NULL);
 			mat[i - in_y][j - in_x] = color;
 		}
 	}

@@ -62,8 +62,19 @@ char run_world(input_data_t *input_data, generic_list_t *news_list,
 	}
 
 	// need to cheeck when i get there the period if its good
-	if (input_data->param_list[1] != 0 || input_data->param_list[2] != 0) {
-		// TO DO: implement when i know
+	long px = *(long *)input_data->param_list[1];
+	long py = *(long *)input_data->param_list[2];
+
+	if (px != 0 && px < *obj->content->W) {
+		print_invalid_period();
+		free_input_data(input_data);
+		return '2';
+	}
+
+	if (py != 0 && py < *obj->content->H) {
+		print_invalid_period();
+		free_input_data(input_data);
+		return '2';
 	}
 
 	// if we have found the name the period is good change the world

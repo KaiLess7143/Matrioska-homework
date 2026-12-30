@@ -10,5 +10,20 @@
 #include "milestone_1.h"
 
 char run_place(input_data_t *input_data, generic_list_t *news_list);
+char run_render(input_data_t *input_data, world_t *WORLD);
+char run_alias(input_data_t *input_data, generic_list_t *news_list);
 
+new_obj_t *alias_shallow_deep_check_for_error(generic_list_t *news_list,
+											  input_data_t *input_data);
+
+char run_shallow(input_data_t *input_data, generic_list_t *news_list);
+
+void copy_new_content(new_content_t *scr_content, new_content_t *copy_content);
+
+char run_deep(input_data_t *input_data, generic_list_t *news_list);
+
+char run_erase(input_data_t *input_data, generic_list_t *news_list);
+
+char run_drop(input_data_t *input_data, generic_list_t *news_list,
+			  world_t *WORLD);
 #endif

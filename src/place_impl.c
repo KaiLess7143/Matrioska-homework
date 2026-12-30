@@ -69,8 +69,8 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 	}
 
 	// but here we need to rotate the W H to check if it stays in the range
-	long child_W = *child_obj->W;
-	long child_H = *child_obj->H;
+	long child_W = *child_obj->content->W;
+	long child_H = *child_obj->content->H;
 	rotate_frame(&child_W, &child_H, place_o);
 
 	if (!((*place_cols > 1 && *place_px >= child_W) ||
@@ -89,7 +89,7 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 
 	// 4. invalid reference cid(parent) > cid(child)
 
-	if (parent_obj->cid <= child_obj->cid) {
+	if (parent_obj->content->cid <= child_obj->content->cid) {
 		print_invalid_reference();
 		free_input_data(input_data);
 		return '2';
@@ -108,7 +108,7 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 	}
 
 	// same here put the child rotate W and H
-	long new_W = *parent_obj->W - child_W - *place_x;
+	long new_W = *parent_obj->content->W - child_W - *place_x;
 	if (new_W < 0) {
 		print_out_of_frame();
 		free_input_data(input_data);
@@ -119,7 +119,7 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 		return '2';
 	}
 
-	long new_H = *parent_obj->H - child_H - *place_y;
+	long new_H = *parent_obj->content->H - child_H - *place_y;
 	if (new_H < 0) {
 		print_out_of_frame();
 		free_input_data(input_data);
@@ -141,9 +141,9 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 	// last check before ok need to check overlap
 	// going to check the list of fingerprints in the parent new_object
 
-	char is_overlap =
-		is_overlap_f(parent_obj->place_fingerprints_list, parent_obj->plf_count,
-					 place_x, place_y, &end_x, &end_y);
+	char is_overlap = is_overlap_f(parent_obj->content->place_fingerprints_list,
+								   parent_obj->content->plf_count, place_x,
+								   place_y, &end_x, &end_y);
 
 	if (is_overlap != '0') {
 		print_overlap(is_overlap);
@@ -213,29 +213,11 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 		return '1';
 	}
 
-	// dynamically calculate the rect
-	// formula is cols * rows * rects from the child rects, also need to check
-	// to not pass over 10^18
-	// cols * rows * rect <= 10^18 so the same aplies for cols  <= 10^18 / rect
-	// / rows
-
-	long place_rects = 0;
-	if (child_obj->rects) {
-		if (*place_cols <= LIMIT / *place_rows / child_obj->rects) {
-			place_rects = *place_cols * *place_rows * child_obj->rects;
-		}
-	}
-	if (parent_obj->rects < LIMIT)
-		parent_obj->rects += place_rects;
-	if (parent_obj->rects >= LIMIT) {
-		parent_obj->rects = LIMIT;
-	}
-
 	// finaly all done
 	free(input_data->param_list[0]);
 	free(input_data->param_list[1]);
 
-	print_place_success(parent_obj->name, parent_obj->list_count);
+	print_place_success(parent_obj->name, parent_obj->content->list_count);
 
 	return '0';
 }
@@ -244,53 +226,56 @@ static char add_fingerprint_to_list(new_obj_t *obj, long *stx, long *sty,
 									long *enx, long *eny, int id)
 {
 	// to lazy to write start end
-	if (obj->plf_count >= obj->plf_capacity) {
+	if (obj->content->plf_count >= obj->content->plf_capacity) {
 		// increase space also by four elements at once
-		place_fingerprints_t *temp =
-			malloc((obj->plf_capacity + 4) * sizeof(place_fingerprints_t));
+		place_fingerprints_t *temp = malloc((obj->content->plf_capacity + 4) *
+											sizeof(place_fingerprints_t));
 		if (!temp) {
 			return '1';
 		}
-		if (obj->place_fingerprints_list) {
-			memcpy(temp, obj->place_fingerprints_list,
-				   obj->plf_count * sizeof(place_fingerprints_t));
+		if (obj->content->place_fingerprints_list) {
+			memcpy(temp, obj->content->place_fingerprints_list,
+				   obj->content->plf_count * sizeof(place_fingerprints_t));
 		}
-		obj->plf_capacity += 4;
-		free(obj->place_fingerprints_list);
-		obj->place_fingerprints_list = temp;
+		obj->content->plf_capacity += 4;
+		free(obj->content->place_fingerprints_list);
+		obj->content->place_fingerprints_list = temp;
 	}
 
-	obj->place_fingerprints_list[obj->plf_count].start_x = stx;
-	obj->place_fingerprints_list[obj->plf_count].start_y = sty;
-	obj->place_fingerprints_list[obj->plf_count].end_x = enx;
-	obj->place_fingerprints_list[obj->plf_count].end_y = eny;
-	obj->place_fingerprints_list[obj->plf_count].place_id = id;
-	obj->plf_count++;
+	obj->content->place_fingerprints_list[obj->content->plf_count].start_x =
+		stx;
+	obj->content->place_fingerprints_list[obj->content->plf_count].start_y =
+		sty;
+	obj->content->place_fingerprints_list[obj->content->plf_count].end_x = enx;
+	obj->content->place_fingerprints_list[obj->content->plf_count].end_y = eny;
+	obj->content->place_fingerprints_list[obj->content->plf_count].place_id =
+		id;
+	obj->content->plf_count++;
 
 	return '0';
 }
 
 static char add_place_to_list(place_obj_t *place_obj, new_obj_t *obj)
 {
-	if (obj->list_count >= obj->list_capacity) {
+	if (obj->content->list_count >= obj->content->list_capacity) {
 		// same increase of the capacity by four elements at once
-		rect_place_list_t *temp =
-			malloc((obj->list_capacity + 4) * sizeof(rect_place_list_t));
+		rect_place_list_t *temp = malloc((obj->content->list_capacity + 4) *
+										 sizeof(rect_place_list_t));
 		if (!temp) {
 			return '1';
 		}
-		if (obj->list) {
-			memcpy(temp, obj->list,
-				   obj->list_count * sizeof(rect_place_list_t));
+		if (obj->content->list) {
+			memcpy(temp, obj->content->list,
+				   obj->content->list_count * sizeof(rect_place_list_t));
 		}
-		free(obj->list);
-		obj->list = temp;
-		obj->list_capacity += 4;
+		free(obj->content->list);
+		obj->content->list = temp;
+		obj->content->list_capacity += 4;
 	}
 
-	obj->list[obj->list_count].rp_struct = place_obj;
-	obj->list[obj->list_count].is_rect = '0';
-	obj->list_count++;
+	obj->content->list[obj->content->list_count].rp_struct = place_obj;
+	obj->content->list[obj->content->list_count].is_rect = '0';
+	obj->content->list_count++;
 
 	return '0';
 }

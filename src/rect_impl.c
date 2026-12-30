@@ -12,8 +12,8 @@ int get_rect_place_id(void)
 
 static char add_rect_to_new_obj(void **param_list, new_obj_t *obj)
 {
-	if (obj->list_count < obj->list_capacity) {
-		int idx = obj->list_count;
+	if (obj->content->list_count < obj->content->list_capacity) {
+		int idx = obj->content->list_count;
 		// aloc the struct for the rect
 		rect_obj_t *rect_obj = malloc(sizeof(rect_obj_t));
 
@@ -28,25 +28,26 @@ static char add_rect_to_new_obj(void **param_list, new_obj_t *obj)
 		rect_obj->col = (long *)param_list[5];
 		rect_obj->id = get_rect_place_id();
 
-		obj->list_count++;
+		obj->content->list_count++;
 
-		obj->list[idx].rp_struct = rect_obj;
-		obj->list[idx].is_rect = '1';
+		obj->content->list[idx].rp_struct = rect_obj;
+		obj->content->list[idx].is_rect = '1';
 	} else {
 		// same for malloc from new_name
-		rect_place_list_t *temp =
-			malloc((obj->list_capacity + 4) * sizeof(rect_place_list_t));
+		rect_place_list_t *temp = malloc((obj->content->list_capacity + 4) *
+										 sizeof(rect_place_list_t));
 		if (!temp) {
 			return '1';
 		}
 
-		obj->list_capacity += 4; // temp has worked so we increase the capacity
+		obj->content->list_capacity += 4;
+		// temp has worked so we increase the capacity
 
-		if (obj->list) { // the list need to have sth init
-			memcpy(temp, obj->list,
-				   sizeof(rect_place_list_t) * obj->list_count);
+		if (obj->content->list) { // the list need to have sth init
+			memcpy(temp, obj->content->list,
+				   sizeof(rect_place_list_t) * obj->content->list_count);
 		}
-		int idx = obj->list_count;
+		int idx = obj->content->list_count;
 		// aloc the struct for the rect
 		rect_obj_t *rect_obj = malloc(sizeof(rect_obj_t));
 
@@ -65,10 +66,10 @@ static char add_rect_to_new_obj(void **param_list, new_obj_t *obj)
 		temp[idx].rp_struct = rect_obj;
 		temp[idx].is_rect = '1';
 
-		free(obj->list);
-		obj->list = temp;
+		free(obj->content->list);
+		obj->content->list = temp;
 
-		obj->list_count++;
+		obj->content->list_count++;
 	}
 	return '0';
 }
@@ -105,9 +106,9 @@ char run_rect(input_data_t *input_data, generic_list_t *news_list)
 
 	// out of frame
 	if ((*(long *)input_data->param_list[1] +
-		 *(long *)input_data->param_list[3]) > *obj->W ||
+		 *(long *)input_data->param_list[3]) > *obj->content->W ||
 		(*(long *)input_data->param_list[2] +
-		 *(long *)input_data->param_list[4]) > *obj->H ||
+		 *(long *)input_data->param_list[4]) > *obj->content->H ||
 		*(long *)input_data->param_list[1] < 0 ||
 		*(long *)input_data->param_list[2] < 0) {
 		print_out_of_frame();
@@ -121,11 +122,7 @@ char run_rect(input_data_t *input_data, generic_list_t *news_list)
 		return '1';
 	}
 
-	print_rect_success(input_data->param_list[0], obj->list_count);
-
-	// update the total rect (dynamically this is more powerfull to calculate
-	// rects with the place )
-	obj->rects += 1;
+	print_rect_success(input_data->param_list[0], obj->content->list_count);
 
 	free(input_data->param_list[0]); // free the name of the new_obj, we do not
 									 // need to store it

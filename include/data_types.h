@@ -45,16 +45,22 @@ typedef struct {
 	int place_id;
 } place_fingerprints_t;
 
-// define object of new
-struct new_obj {
+// reach the copy milestone and now i need a struct for the content of a new
+typedef struct {
 	rect_place_list_t *list;
-	char *name;
 	long *W, *H;
 	place_fingerprints_t *place_fingerprints_list;
 	int plf_count, plf_capacity; // plf = place_fingerprints
-	int id, cid;
+	int cid;
 	long rects;
-	int list_count, list_capacity;
+	int list_count, list_capacity, shared;
+} new_content_t;
+
+// define object of new
+struct new_obj {
+	char *name;
+	int id;
+	new_content_t *content;
 };
 //  init new obj {NULL, name, W, H, NULL, 0, 0, -1, -1, 0, 0, 0};
 

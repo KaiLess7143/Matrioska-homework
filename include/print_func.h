@@ -56,4 +56,19 @@ void print_overlap(const char K);
 
 void print_place_success(const char *name, const int id);
 
+void print_invalid_period(void);
+
+void print_error_on_file_oppening(char *file);
+
+void print_render_success(char *file, int w, int h);
+
+void print_copy_success(char *name, int id, int cid);
+
+void print_no_such_element(void);
+
+void print_erase_success(char *name, long k);
+
+void print_def_in_use(void);
+
+void print_drop_success(char *name, int cid, int is_shared);
 #endif

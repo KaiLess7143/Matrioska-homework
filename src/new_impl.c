@@ -6,10 +6,10 @@
 
 //---------------Helper functions------------
 
-static int get_new_id(void);
-static void *init_name_list();
+int get_new_id(void);
+void *init_name_list();
 static new_obj_t init_new(char *name, long *W, long *H, name_list_t *name_list);
-static void free_new_obj(new_obj_t *obj);
+void free_new_obj(new_obj_t *obj);
 
 //--------------------------------------------
 
@@ -30,7 +30,7 @@ char create_new(char *name, long *W, long *H, generic_list_t *list_of_new_elems)
 		print_unknow_err("create_new");
 		return '1';
 	}
-	print_new_success(name, &new_obj.id, &new_obj.cid);
+	print_new_success(name, &new_obj.id, &new_obj.content->cid);
 	return '0';
 }
 
@@ -85,7 +85,7 @@ char run_new(input_data_t *input_data, generic_list_t *news_list)
 }
 
 // private function to get unique id
-static int get_new_id(void)
+int get_new_id(void)
 {
 	static int new_id = 0;
 	new_id++;
@@ -93,7 +93,7 @@ static int get_new_id(void)
 }
 
 // init the name_list, return the pointer to it to also free it when i need
-static void *init_name_list()
+void *init_name_list()
 {
 	static int initialized = 0;
 	static name_list_t name_list;
@@ -112,63 +112,86 @@ static new_obj_t init_new(char *name, long *W, long *H, name_list_t *name_list)
 	if (output == 1) {
 		// probably just allocation error
 		print_unknow_err("init_new");
-		return (new_obj_t){NULL, NULL, NULL, NULL, NULL, 0, 0, -1, -1, 0, 0, 0};
+		return (new_obj_t){NULL, -1, NULL};
 	} else if (output == 2) {
 		// name taken error code
 		print_name_taken(name);
-		return (new_obj_t){NULL, NULL, NULL, NULL, NULL, 0, 0, -2, -2, 0, 0, 0};
+		return (new_obj_t){NULL, -2, NULL};
 	} else {
 		// check if W,H are on board
 		if (*W < 1 || *H < 1) {
 			// invalid argument
 			print_invalid_argument();
 			remove_name_from_the_list(name_list, name);
-			return (new_obj_t){NULL, NULL, NULL, NULL, NULL, 0,
-							   0,	 -2,   -2,	 0,	   0,	 0};
+			return (new_obj_t){NULL, -2, NULL};
 		}
+		// now alloc the content
+		new_content_t *content = malloc(sizeof(new_content_t));
+		if (!content) {
+			print_unknow_err("init_new");
+			remove_name_from_the_list(name_list, name);
+			return (new_obj_t){NULL, -1, NULL};
+		}
+
 		// get id
 		int id = get_new_id();
 
-		// until this point i have the id, the name check and added, the W,H
-		// check, the list will have null and cid the same as id
+		content->list = NULL;
+		content->W = W;
+		content->H = H;
+		content->place_fingerprints_list = NULL;
+		content->plf_count = 0;
+		content->plf_capacity = 0;
+		content->cid = id;
+		content->rects = 0;
+		content->list_count = 0;
+		content->list_capacity = 0;
+		content->shared =
+			1; // start from 1 and also this is the shared from info
 
-		return (new_obj_t){NULL, name, W, H, NULL, 0, 0, id, id, 0, 0, 0};
+		return (new_obj_t){name, id, content};
 	}
 }
 
-static void free_new_obj(new_obj_t *obj)
+void free_new_obj(new_obj_t *obj)
 { // frees the pointer init the struct whic are allocated dynamic
-	if (!obj) {
+	if (!obj || !obj->content) {
 		return; // fallback
 	}
-	free(obj->W);
-	free(obj->H);
-	// free the rect list
-	for (int i = 0; i < obj->list_count; ++i) {
-		if (obj->list[i].is_rect == '1') {
-			rect_obj_t *rect = (rect_obj_t *)obj->list[i].rp_struct;
-			free(rect->x);
-			free(rect->y);
-			free(rect->w);
-			free(rect->h);
-			free(rect->col);
-			free(rect);
-		} else {
-			place_obj_t *place = (place_obj_t *)obj->list[i].rp_struct;
-			// we do not free the news object cuz that a copy
-			free(place->x);
-			free(place->y);
-			free(place->o);
-			free(place->cols);
-			free(place->rows);
-			free(place->px);
-			free(place->py);
-			free(place->end_x);
-			free(place->end_y);
-			free(place);
+	new_content_t *content = obj->content;
+	content->shared--; // remove the elem from reference and free all if its
+					   // zero
+	// free the rect list (old comment =))
+	if (content->shared == 0) {
+		free(content->W);
+		free(content->H);
+		for (int i = 0; i < content->list_count; ++i) {
+			if (content->list[i].is_rect == '1') {
+				rect_obj_t *rect = (rect_obj_t *)content->list[i].rp_struct;
+				free(rect->x);
+				free(rect->y);
+				free(rect->w);
+				free(rect->h);
+				free(rect->col);
+				free(rect);
+			} else {
+				place_obj_t *place = (place_obj_t *)content->list[i].rp_struct;
+				free(place->x);
+				free(place->y);
+				free(place->o);
+				free(place->cols);
+				free(place->rows);
+				free(place->px);
+				free(place->py);
+				free(place->end_x);
+				free(place->end_y);
+				free(place);
+			}
 		}
+		free(content->list);
+		free(content->place_fingerprints_list);
+		free(content);
 	}
-	free(obj->list);
-	free(obj->place_fingerprints_list);
+	obj->content = NULL;
 	// name is will be freed by the free_name_list()
 }

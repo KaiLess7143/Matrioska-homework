@@ -25,20 +25,26 @@ char route_and_run_command_by_name(input_data_t *data, dependencies_t *DEP)
 	} else if (strcmp(data->name, "PLACE") == 0) {
 		return_value = run_place(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "ERASE") == 0) {
+		return_value = run_erase(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "INFO") == 0) {
 		return_value = run_info(data, DEP->lists[0]);
 
 	} else if (strcmp(data->name, "PROBE") == 0) {
 		return_value = run_probe(data, DEP->WORLD);
 	} else if (strcmp(data->name, "ALIAS") == 0) {
+		return_value = run_alias(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "SHALLOW") == 0) {
+		return_value = run_shallow(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "DEEP") == 0) {
+		return_value = run_deep(data, DEP->lists[0]);
 	} else if (strcmp(data->name, "DROP") == 0) {
+		return_value = run_drop(data, DEP->lists[0], DEP->WORLD);
 	} else if (strcmp(data->name, "WORLD") == 0) {
 		return_value = run_world(data, DEP->lists[0], DEP->WORLD);
 	} else if (strcmp(data->name, "SHOW") == 0) {
 		return_value = run_show(data, DEP->WORLD);
 	} else if (strcmp(data->name, "RENDER") == 0) {
+		return_value = run_render(data, DEP->WORLD);
 	} else if (strcmp(data->name, "SAVE") == 0) {
 	} else if (strcmp(data->name, "LOAD") == 0) {
 	} else if (strcmp(data->name, "PEEK") == 0) {

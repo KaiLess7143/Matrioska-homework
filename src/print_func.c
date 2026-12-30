@@ -110,3 +110,47 @@ void print_place_success(const char *name, const int id)
 {
 	printf("Added %d to %s\n", id, name);
 }
+
+void print_invalid_period(void)
+{
+	printf("Invalid period\n");
+}
+
+void print_error_on_file_oppening(char *file)
+{
+	printf("Cannot open %s\n", file);
+}
+
+void print_render_success(char *file, int w, int h)
+{
+	printf("Rendered %d x %d to %s\n", w, h, file);
+}
+
+void print_copy_success(char *name, int id, int cid)
+{
+	printf("Created %s id %d content %d\n", name, id, cid);
+}
+
+void print_no_such_element(void)
+{
+	printf("No such element\n");
+}
+
+void print_erase_success(char *name, long k)
+{
+	printf("Erased %ld from %s\n", k, name);
+}
+
+void print_def_in_use(void)
+{
+	printf("In use\n");
+}
+
+void print_drop_success(char *name, int cid, int is_shared)
+{
+	if (is_shared) {
+		printf("Dropped %s, content %d still shared\n", name, cid);
+	} else {
+		printf("Dropped %s, content %d released\n", name, cid);
+	}
+}

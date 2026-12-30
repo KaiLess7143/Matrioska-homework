@@ -1,0 +1,11 @@
+{
+ "format": "matrioska-result/1",
+ "test": "03-matrioska",
+ "verdict": "OK",
+ "stdout": {
+  "expected": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/03-matrioska/03-matrioska.ref",
+  "actual": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/03-matrioska/03-matrioska.out",
+  "actual_sha256": "6cf67d40ac26634fe84ca6ebe4470a506aaf942d84d75a7cec14cae65c3cd668"
+ },
+ "files": []
+}

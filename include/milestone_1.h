@@ -31,6 +31,11 @@ void free_news_pointer_list(
 
 char run_new(input_data_t *input_data, generic_list_t *news_list);
 
+int get_new_id(void);
+
+void *init_name_list();
+
+void free_new_obj(new_obj_t *obj);
 // ...................................................................
 
 // RECT definitions
@@ -49,6 +54,9 @@ char run_info(input_data_t *input_data, generic_list_t *news_list);
 char run_probe(input_data_t *input_data, world_t *WORLD);
 
 int get_color(long *u, long *v, new_obj_t *obj, generic_list_t *output_list);
+
+void calculate_coord_with_period(world_t *WORLD, long *tx, long *ty, long *rx,
+								 long *ry);
 
 // ...................................................................
 

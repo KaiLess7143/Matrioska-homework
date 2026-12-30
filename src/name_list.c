@@ -102,6 +102,7 @@ int remove_name_from_the_list(name_list_t *list, char *name)
 		// actual hm error
 		return 1; // error
 	} else {
+
 		// free(list->list[index]); // free the remove name (not anymore i will
 		// double free if i did this here it will free the input data)
 		for (int i = index; i < list->count - 1; ++i) {

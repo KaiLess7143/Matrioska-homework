@@ -13,6 +13,37 @@ static void calculate_invers(long u_default, long v_default, long w, long h,
 
 static void rotate_frame(long *W, long *H, long *o);
 
+void calculate_coord_with_period(world_t *WORLD, long *tx, long *ty, long *rx,
+								 long *ry)
+{
+	if (WORLD->Px != 0) {
+		// i have this formula from the task: X = tx *px + rx, where i can get
+		// the tile and also the real cord cuz tx = [ X / px ], rx = X % px so i
+		// have the tile and the real cord are: rx (same for Y), also from here
+		// i know if cord fall outside so i can also return 0 if its the case
+		// so after some reasearch i understand that % in C is actual name is
+		// "reminder" so can be negative, so i need to implement the euclidian
+		// division (and in this case is better to prelucated each period
+		// separately)
+		*tx = *rx / WORLD->Px;
+		*rx = *rx % WORLD->Px;
+		if (*rx < 0) { // make the rest euclidian [0,p-1]
+			*rx += WORLD->Px;
+			(*tx)--;
+		}
+	}
+
+	// now same for Py
+	if (WORLD->Py != 0) {
+		*ty = *ry / WORLD->Py;
+		*ry = *ry % WORLD->Py;
+		if (*ry < 0) { // make the rest euclidian [0,p-1]
+			*ry += WORLD->Py;
+			(*ty)--;
+		}
+	}
+}
+
 char run_probe(input_data_t *input_data, world_t *WORLD)
 {
 
@@ -23,12 +54,21 @@ char run_probe(input_data_t *input_data, world_t *WORLD)
 		return '2'; // 2 cuz its consider to be an error
 	}
 
-	// check if the coord are in frame
+	// if the world has period i need to move coord to the base and then just
+	// check normally, i need to make a copy of x,y from param in order to get
+	// the real cord if the world has periods
+	long tx = 0, ty = 0;
+	long rx = *(long *)input_data->param_list[0];
+	long ry = *(long *)input_data->param_list[1];
+
+	// make it a function to calculate to also use it in show and render
+	calculate_coord_with_period(WORLD, &tx, &ty, &rx, &ry);
+
+	// check if the coord are in frame also if it have period here it will apear
+	// if its in transparent band
 	new_obj_t *obj = WORLD->obj;
-	if (!(*(long *)input_data->param_list[0] >= 0 &&
-		  *(long *)input_data->param_list[0] < *obj->W &&
-		  *(long *)input_data->param_list[1] >= 0 &&
-		  *(long *)input_data->param_list[1] < *obj->H)) {
+	if (!(rx >= 0 && rx < *obj->content->W && ry >= 0 &&
+		  ry < *obj->content->H)) {
 		print_probe_success(0, 0, 0, NULL); // just print 0 with cthe color
 		free_input_data(input_data);
 		return '0';
@@ -36,8 +76,7 @@ char run_probe(input_data_t *input_data, world_t *WORLD)
 	// now find or not the cell
 	generic_list_t output_list;
 	generic_init_list(&output_list, sizeof(char *));
-	int color = get_color((long *)input_data->param_list[0],
-						  (long *)input_data->param_list[1], obj, &output_list);
+	int color = get_color(&rx, &ry, obj, &output_list);
 
 	if (color == -1) {
 		free_input_data(input_data);
@@ -46,7 +85,7 @@ char run_probe(input_data_t *input_data, world_t *WORLD)
 	}
 
 	if (color) {
-		print_probe_success(color, 0, 0, &output_list);
+		print_probe_success(color, tx, ty, &output_list);
 	} else {
 		// if we are here we not found the cell so 0
 		print_probe_success(0, 0, 0, NULL); // just print 0 with cthe color
@@ -65,12 +104,13 @@ char run_probe(input_data_t *input_data, world_t *WORLD)
 int get_color(long *u, long *v, new_obj_t *obj, generic_list_t *output_list)
 {
 
-	for (int k = (obj->list_count - 1); k >= 0; --k) {
+	for (int k = (obj->content->list_count - 1); k >= 0; --k) {
 
 		// check if rect or place
-		if (obj->list[k].is_rect == '1') {
+		if (obj->content->list[k].is_rect == '1') {
 
-			rect_obj_t *rect_obj = (rect_obj_t *)obj->list[k].rp_struct;
+			rect_obj_t *rect_obj =
+				(rect_obj_t *)obj->content->list[k].rp_struct;
 
 			if (!(*u >= *rect_obj->x && *u < (*rect_obj->w + *rect_obj->x))) {
 				// at the second < cuz it index by 0
@@ -103,7 +143,8 @@ int get_color(long *u, long *v, new_obj_t *obj, generic_list_t *output_list)
 
 		} else {
 			// if it is place
-			place_obj_t *place_obj = (place_obj_t *)obj->list[k].rp_struct;
+			place_obj_t *place_obj =
+				(place_obj_t *)obj->content->list[k].rp_struct;
 			probe_cell_color_t pbc = color_formula(u, v, place_obj);
 			if (pbc.is_error == '1') {
 				continue;
@@ -164,8 +205,8 @@ static probe_cell_color_t color_formula(long *u, long *v, place_obj_t *place)
 	// need to get the W,H with the rotation to calculate and then revert to the
 	// normal coord
 
-	long child_W = *place->new_obj->W;
-	long child_H = *place->new_obj->H;
+	long child_W = *place->new_obj->content->W;
+	long child_H = *place->new_obj->content->H;
 	// same function call like in place_impl (just copy-paste to avoid headers
 	// loop its easier for just a function)
 	rotate_frame(&child_W, &child_H, place->o);
@@ -185,8 +226,8 @@ static probe_cell_color_t color_formula(long *u, long *v, place_obj_t *place)
 	}
 	// now just rotate to the original form
 	long origin_r, origin_s;
-	calculate_invers(r, s, *place->new_obj->W, *place->new_obj->H, *place->o,
-					 &origin_r,
+	calculate_invers(r, s, *place->new_obj->content->W,
+					 *place->new_obj->content->H, *place->o, &origin_r,
 					 &origin_s); // so the r , s are the coord with the rotation
 								 // , W,H are the child normal positon
 	return (probe_cell_color_t){i, j, origin_r, origin_s, '0'};
