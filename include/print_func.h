@@ -71,4 +71,6 @@ void print_erase_success(char *name, long k);
 void print_def_in_use(void);
 
 void print_drop_success(char *name, int cid, int is_shared);
+
+void print_save_success(int N, int M, char *file);
 #endif

@@ -26,4 +26,7 @@ char run_erase(input_data_t *input_data, generic_list_t *news_list);
 
 char run_drop(input_data_t *input_data, generic_list_t *news_list,
 			  world_t *WORLD);
+
+char run_save(input_data_t *input_data, generic_list_t *news_list,
+			  world_t *WORLD);
 #endif

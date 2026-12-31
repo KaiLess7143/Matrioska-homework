@@ -16,7 +16,7 @@ static char place(input_data_t *T);
 static char render(input_data_t *T);
 static char alias_shallow_deep_copy(input_data_t *T);
 static char erase(input_data_t *T);
-static char drop(input_data_t *T);
+static char drop_save_load(input_data_t *T);
 static void change_from_string_to_long_in_param_list(void **p, long value);
 static char name_regex(const char *text);
 static char number_regex(const char *text);
@@ -50,7 +50,7 @@ char check_if_params_are_correct(input_data_t *T)
 	} else if (strcmp(T->name, "DEEP") == 0) {
 		return alias_shallow_deep_copy(T);
 	} else if (strcmp(T->name, "DROP") == 0) {
-		return drop(T);
+		return drop_save_load(T);
 	} else if (strcmp(T->name, "WORLD") == 0) {
 		return world(T);
 	} else if (strcmp(T->name, "SHOW") == 0) {
@@ -58,7 +58,9 @@ char check_if_params_are_correct(input_data_t *T)
 	} else if (strcmp(T->name, "RENDER") == 0) {
 		return render(T);
 	} else if (strcmp(T->name, "SAVE") == 0) {
+		return drop_save_load(T);
 	} else if (strcmp(T->name, "LOAD") == 0) {
+		return drop_save_load(T);
 	} else if (strcmp(T->name, "PEEK") == 0) {
 	} else {
 		print_unknow_err("check_if_params_are_correct");
@@ -282,7 +284,7 @@ static char erase(input_data_t *T)
 	return '1';
 }
 
-static char drop(input_data_t *T)
+static char drop_save_load(input_data_t *T)
 {
 	// just a name
 	if (name_regex(T->param_list[0]) == '0') {

@@ -1,0 +1,18 @@
+{
+ "format": "matrioska-result/1",
+ "test": "21-matrioska",
+ "verdict": "OK",
+ "stdout": {
+  "expected": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/21-matrioska/21-matrioska.ref",
+  "actual": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/21-matrioska/21-matrioska.out",
+  "actual_sha256": "a6d4dc1e7139e9abb69477caaaad5afe793d73e5c0a45c157c4dc3aecc4ce256"
+ },
+ "files": [
+  {
+   "name": "a.mtr",
+   "expected": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/21-matrioska/ref/a.mtr",
+   "actual": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/21-matrioska/env/out/a.mtr",
+   "status": "OK"
+  }
+ ]
+}

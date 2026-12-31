@@ -154,3 +154,8 @@ void print_drop_success(char *name, int cid, int is_shared)
 		printf("Dropped %s, content %d released\n", name, cid);
 	}
 }
+
+void print_save_success(int N, int M, char *file)
+{
+	printf("Saved %d definitions, %d contents to %s\n", N, M, file);
+}

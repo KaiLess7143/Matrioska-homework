@@ -1,0 +1,12 @@
+{
+ "format": "matrioska-result/1",
+ "test": "22-matrioska",
+ "verdict": "WA",
+ "stdout": {
+  "expected": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/22-matrioska/22-matrioska.ref",
+  "actual": "/home/jerry/Documents/tema2_pclp/tasks/matrioska/tests/22-matrioska/22-matrioska.out",
+  "actual_sha256": "fb8f8c9a85a898347bdca5c8aae5b05d7a9a7953c76eb97432f57cee6aefd957"
+ },
+ "files": [],
+ "reason": "Number of lines mismatch: output=3 vs ref=6"
+}
