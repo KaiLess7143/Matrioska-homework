@@ -19,6 +19,11 @@ char run_render(input_data_t *input_data, world_t *WORLD)
 		free_input_data(input_data);
 		return '2';
 	}
+	if (*(long *)input_data->param_list[4] < 1) {
+		print_invalid_argument();
+		free_input_data(input_data);
+		return '2';
+	}
 
 	// check if world exist
 	if (!WORLD->name || !WORLD->obj) {

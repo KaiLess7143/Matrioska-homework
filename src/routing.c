@@ -50,6 +50,7 @@ char route_and_run_command_by_name(input_data_t *data, dependencies_t *DEP)
 	} else if (strcmp(data->name, "LOAD") == 0) {
 		return_value = run_load(data, DEP->lists[0], DEP->WORLD, DEP);
 	} else if (strcmp(data->name, "PEEK") == 0) {
+		return_value = run_peek(data);
 	}
 	if (return_value != '2') {
 		free(data->name); // the key-name
@@ -76,7 +77,7 @@ init_all_generic_list(void) // al the list are initialized and the are store in
 
 	if (init == '0') {
 		init = '1';
-		generic_init_list(&news_list, sizeof(new_obj_t));
+		generic_init_list(&news_list, sizeof(new_obj_t *));
 		lists[0] = &news_list;
 	}
 

@@ -72,6 +72,9 @@ void free_list(name_list_t *list)
 
 	// free the list
 	free(list->list);
+	list->list = NULL;
+	list->count = 0;
+	list->capacity = 0;
 }
 
 // the function return: -1 - if element is unique, i - the index where is the

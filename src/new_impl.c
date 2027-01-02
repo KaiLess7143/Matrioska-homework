@@ -18,26 +18,36 @@ void free_new_obj(new_obj_t *obj);
 // error / invalid argument (the functions print the error)
 char create_new(char *name, long *W, long *H, generic_list_t *list_of_new_elems)
 {
-	new_obj_t new_obj = init_new(name, W, H, init_name_list());
-	if (new_obj.id == -1) { // if it has been an error
+	new_obj_t tmp = init_new(name, W, H, init_name_list());
+	if (tmp.id == -1) { // if it has been an error
 		return '1';
 	}
-	if (new_obj.id == -2) { // name-taken or invalid argument
+	if (tmp.id == -2) { // name-taken or invalid argument
 		return '2';
 	}
 
-	if (generic_add_item(list_of_new_elems, &new_obj)) {
+	new_obj_t *new_obj = malloc(sizeof(new_obj_t));
+	if (!new_obj) {
+		free_new_obj(&tmp);
 		print_unknow_err("create_new");
 		return '1';
 	}
-	print_new_success(name, &new_obj.id, &new_obj.content->cid);
+	*new_obj = tmp;
+
+	if (generic_add_item(list_of_new_elems, &new_obj)) {
+		free_new_obj(new_obj);
+		free(new_obj);
+		print_unknow_err("create_new");
+		return '1';
+	}
+	print_new_success(name, &new_obj->id, &new_obj->content->cid);
 	return '0';
 }
 
-void free_name_list(
-	void) // this frees the names vector to check if names do
-		  // not repeat (calling this function at the end of program)
+void free_name_list(void)
 {
+	// this frees the names vector to check if names do
+	// not repeat (calling this function at the end of program)
 	name_list_t *T = init_name_list();
 	free_list(T);
 }
@@ -51,10 +61,11 @@ void free_news_pointer_list(
 			   // depens on the various params )
 {
 	for (int i = 0; i < list->count; ++i) {
-		new_obj_t *obj = (new_obj_t *)get_item_at_index(list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(list, i);
 		// so the obj is the pointer to the new_obj whic has
 		// some pointer init that are allocated dynamic
 		free_new_obj(obj);
+		free(obj);
 	}
 }
 
@@ -85,16 +96,21 @@ char run_new(input_data_t *input_data, generic_list_t *news_list)
 }
 
 // private function to get unique id
-int get_new_id(int is_load)
+int get_new_id(int init)
 {
-
-	static int new_id = 0;
-	if (is_load != 0) {
-		new_id =
-			is_load; // if it zero act normal if it not zero it is the next id
+	static int id = 0;
+	if (init == -2) {
+		return id + 1; // for save to get exactly the id
 	}
-	new_id++;
-	return new_id;
+	if (init < 0) {
+		id = 0;
+		return id;
+	}
+	if (init != 0) {
+		id = init;
+		return id;
+	}
+	return ++id;
 }
 
 // init the name_list, return the pointer to it to also free it when i need

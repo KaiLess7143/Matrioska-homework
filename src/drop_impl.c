@@ -7,12 +7,12 @@
 char run_drop(input_data_t *input_data, generic_list_t *news_list,
 			  world_t *WORLD)
 {
-	// check the name as in erase
+	// check the name as in erase_peek
 	char *name = input_data->param_list[0];
 	int id = -1; // unitialized
 	new_obj_t *obj = NULL;
 	for (int i = 0; i < news_list->count; ++i) {
-		obj = (new_obj_t *)get_item_at_index(news_list, i);
+		obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		if (strcmp(name, obj->name) == 0) {
 			id = i; // find the match and break
 			break;
@@ -34,7 +34,7 @@ char run_drop(input_data_t *input_data, generic_list_t *news_list,
 
 	// check not in use (referenced by another object by PLACE)
 	for (int i = 0; i < news_list->count; ++i) {
-		new_obj_t *other = (new_obj_t *)get_item_at_index(news_list, i);
+		new_obj_t *other = *(new_obj_t **)get_item_at_index(news_list, i);
 		if (other == obj) {
 			continue;
 		}
@@ -59,11 +59,12 @@ char run_drop(input_data_t *input_data, generic_list_t *news_list,
 
 	free(obj->name);
 	free_new_obj(obj);
+	free(obj);
 
-	// override element
+	// override element, i need to change the pointers
 	for (int i = id; i < news_list->count - 1; ++i) {
-		new_obj_t *curr = (new_obj_t *)get_item_at_index(news_list, i);
-		new_obj_t *next = (new_obj_t *)get_item_at_index(news_list, i + 1);
+		new_obj_t **curr = (new_obj_t **)get_item_at_index(news_list, i);
+		new_obj_t **next = (new_obj_t **)get_item_at_index(news_list, i + 1);
 		*curr = *next;
 	}
 	news_list->count--;

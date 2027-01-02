@@ -15,7 +15,7 @@ static char show(input_data_t *T);
 static char place(input_data_t *T);
 static char render(input_data_t *T);
 static char alias_shallow_deep_copy(input_data_t *T);
-static char erase(input_data_t *T);
+static char erase_peek(input_data_t *T);
 static char drop_save_load(input_data_t *T);
 static void change_from_string_to_long_in_param_list(void **p, long value);
 static char name_regex(const char *text);
@@ -38,7 +38,7 @@ char check_if_params_are_correct(input_data_t *T)
 	} else if (strcmp(T->name, "PLACE") == 0) {
 		return place(T);
 	} else if (strcmp(T->name, "ERASE") == 0) {
-		return erase(T);
+		return erase_peek(T);
 	} else if (strcmp(T->name, "INFO") == 0) {
 		return info(T);
 	} else if (strcmp(T->name, "PROBE") == 0) {
@@ -62,6 +62,7 @@ char check_if_params_are_correct(input_data_t *T)
 	} else if (strcmp(T->name, "LOAD") == 0) {
 		return drop_save_load(T);
 	} else if (strcmp(T->name, "PEEK") == 0) {
+		return erase_peek(T);
 	} else {
 		print_unknow_err("check_if_params_are_correct");
 		exit(1); // the name check should arleady be done so if we are
@@ -267,7 +268,7 @@ static char alias_shallow_deep_copy(input_data_t *T)
 	return '1';
 }
 
-static char erase(input_data_t *T)
+static char erase_peek(input_data_t *T)
 {
 	// fist name second number
 	if (name_regex(T->param_list[0]) == '0') {
@@ -327,15 +328,15 @@ static char name_regex(const char *text)
 
 static char number_regex(const char *text)
 {
-	short len =
-		strlen(text); // If its negative we go to maxim 10^17 maybe the
-					  // checker doesnt check number that huge but in
-					  // case of an error this will be a posibble cause =))
-	if (len < 1 || len > 18) {
+	short len = strlen(text);
+	int max_len = (text[0] == '-') ? 20 : 19;
+	if (len < 1 || len > max_len) {
 		return '0';
 	}
-	// check first separately in case of being a negative number
 	if (text[0] != '-' && (text[0] < '0' || text[0] > '9')) {
+		return '0';
+	}
+	if (text[0] == '-' && len == 1) {
 		return '0';
 	}
 	for (short i = 1; i < len; ++i) {

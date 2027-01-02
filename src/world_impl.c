@@ -29,7 +29,7 @@ world_t *init_world(void)
 	return &WORLD;
 }
 
-static void change_world(world_t *WORLD, char *name, int Px, int Py,
+static void change_world(world_t *WORLD, char *name, long Px, long Py,
 						 new_obj_t *obj)
 {
 	// this function just change the world params, i assume the checking on
@@ -48,7 +48,7 @@ char run_world(input_data_t *input_data, generic_list_t *news_list,
 	int id = -1; // unitialized
 	new_obj_t *obj = NULL;
 	for (int i = 0; i < news_list->count; ++i) {
-		obj = (new_obj_t *)get_item_at_index(news_list, i);
+		obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		if (strcmp(name, obj->name) == 0) {
 			id = i; // find the match and break
 			break;

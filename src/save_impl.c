@@ -29,7 +29,7 @@ char run_save(input_data_t *input_data, generic_list_t *news_list,
 	generic_list_t contents_list;
 	generic_init_list(&contents_list, sizeof(new_content_t));
 	for (int i = 0; i < news_list->count; ++i) {
-		new_obj_t *obj = get_item_at_index(news_list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		if (is_unique(&contents_list, obj->content->cid)) {
 			generic_add_item(&contents_list, obj->content);
 		}
@@ -40,12 +40,7 @@ char run_save(input_data_t *input_data, generic_list_t *news_list,
 		  cmp_content_by_cid);
 
 	// now write in file
-	int32_t next_id = 1;
-	if (news_list->count > 0) {
-		new_obj_t *last_obj =
-			get_item_at_index(news_list, (news_list->count - 1));
-		next_id = last_obj->id + 1;
-	}
+	int32_t next_id = get_new_id(-2);
 	int32_t world_id = WORLD->obj ? WORLD->obj->id : 0;
 	long px = WORLD->obj ? WORLD->Px : 0;
 	long py = WORLD->obj ? WORLD->Py : 0;
@@ -66,7 +61,7 @@ char run_save(input_data_t *input_data, generic_list_t *news_list,
 
 	// definitions index (id, offset)
 	for (int i = 0; i < N; ++i) {
-		new_obj_t *obj = get_item_at_index(news_list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		int32_t id = obj->id;
 		fwrite(&id, sizeof(int32_t), 1, file);
 		fwrite(&off, sizeof(int32_t), 1, file);
@@ -86,7 +81,7 @@ char run_save(input_data_t *input_data, generic_list_t *news_list,
 	}
 
 	for (int i = 0; i < news_list->count; ++i) {
-		new_obj_t *obj = get_item_at_index(news_list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		fwrite(&obj->content->cid, sizeof(int32_t), 1, file);
 		int32_t name_len = strlen(obj->name) + 1;
 		fwrite(&name_len, sizeof(int32_t), 1, file);

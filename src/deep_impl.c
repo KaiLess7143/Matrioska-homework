@@ -28,7 +28,7 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 	// takens
 
 	generic_list_t copy_news_list;
-	generic_init_list(&copy_news_list, sizeof(new_obj_t));
+	generic_init_list(&copy_news_list, sizeof(new_obj_t *));
 
 	collect_obj(src_obj,
 				&copy_news_list); // get all the obj recursively from the places
@@ -49,7 +49,7 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 	char *new_base = (char *)input_data->param_list[1]; // the deep name base
 
 	for (int i = 0; i < copy_news_list.count; ++i) {
-		new_obj_t *obj = (new_obj_t *)get_item_at_index(&copy_news_list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(&copy_news_list, i);
 		// alloc a string to generate the new name, using snprintf like in probe
 		size_t len = strlen(new_base) + 1 + strlen(obj->name) + 1;
 		char *gen_name = malloc(len);
@@ -72,7 +72,7 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 	}
 
 	for (int i = 0; i < copy_news_list.count; ++i) {
-		new_obj_t *obj = (new_obj_t *)get_item_at_index(&copy_news_list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(&copy_news_list, i);
 
 		size_t len = strlen(new_base) + 1 + strlen(obj->name) + 1;
 		char *gen_name = malloc(len);
@@ -81,34 +81,54 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 
 		// copy content as in shallow
 		int id = get_new_id(0);
-		new_content_t *copy_content = malloc(sizeof(new_content_t));
-		copy_content->cid = id;
-		copy_new_content(obj->content, copy_content);
+		new_content_t *copy_content = NULL;
+		// check to not have already copied for an alias
 
-		// now need to reassing the new copies to the place
-		for (int k = 0; k < copy_content->list_count; ++k) {
-			if (copy_content->list[k].is_rect == '0') {
-				place_obj_t *p = (place_obj_t *)copy_content->list[k].rp_struct;
-				for (int j = 0; j < i; ++j) {
-					new_obj_t *old_dep =
-						(new_obj_t *)get_item_at_index(&copy_news_list, j);
-					// this work cuz it is the vector is sort otherwise we could
-					// not have been sure that we find the place at this moment
-					if (strcmp(p->component_name, old_dep->name) == 0) {
-						p->new_obj = created[j];
-						p->component_name = created[j]->name;
-						break;
+		for (int j = 0; j < i; ++j) {
+			new_obj_t *old_dep =
+				*(new_obj_t **)get_item_at_index(&copy_news_list, j);
+			if (old_dep->content == obj->content) {
+				copy_content = created[j]->content;
+				copy_content->shared++;
+				break;
+			}
+		}
+
+		if (!copy_content) {
+			copy_content = malloc(sizeof(new_content_t));
+			copy_content->cid = id;
+			copy_new_content(obj->content, copy_content);
+
+			// now need to reassing the new copies to the place
+			for (int k = 0; k < copy_content->list_count; ++k) {
+				if (copy_content->list[k].is_rect == '0') {
+					place_obj_t *p =
+						(place_obj_t *)copy_content->list[k].rp_struct;
+					for (int j = 0; j < i; ++j) {
+						new_obj_t *old_dep = *(new_obj_t **)get_item_at_index(
+							&copy_news_list, j);
+						// this work cuz it is the vector is sort otherwise we
+						// could not have been sure that we find the place at
+						// this moment
+						if (strcmp(p->component_name, old_dep->name) == 0) {
+							p->new_obj = created[j];
+							p->component_name = created[j]->name;
+							break;
+						}
 					}
 				}
 			}
 		}
-		// add the new_copy to the all list
-		new_obj_t copy_obj = {gen_name, id, copy_content};
-		generic_add_item(news_list, &copy_obj);
-		created[i] =
-			(new_obj_t *)get_item_at_index(news_list, news_list->count - 1);
 
-		print_copy_success(gen_name, id, id);
+		// add the new_copy to the all list
+		new_obj_t *copy_obj = malloc(sizeof(new_obj_t));
+		copy_obj->name = gen_name;
+		copy_obj->id = id;
+		copy_obj->content = copy_content;
+		generic_add_item(news_list, &copy_obj);
+		created[i] = copy_obj;
+
+		print_copy_success(gen_name, id, copy_content->cid);
 	}
 
 	// same code but for the main copy of src
@@ -123,7 +143,7 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 			place_obj_t *p = (place_obj_t *)src_copy_content->list[k].rp_struct;
 			for (int j = 0; j < copy_news_list.count; ++j) {
 				new_obj_t *old_dep =
-					(new_obj_t *)get_item_at_index(&copy_news_list, j);
+					*(new_obj_t **)get_item_at_index(&copy_news_list, j);
 				if (strcmp(p->component_name, old_dep->name) == 0) {
 					p->new_obj = created[j];
 					p->component_name = created[j]->name;
@@ -133,7 +153,10 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 		}
 	}
 
-	new_obj_t final_obj = {new_base, src_id, src_copy_content};
+	new_obj_t *final_obj = malloc(sizeof(new_obj_t));
+	final_obj->name = new_base;
+	final_obj->id = src_id;
+	final_obj->content = src_copy_content;
 	generic_add_item(news_list, &final_obj);
 	print_copy_success(new_base, src_id, src_id);
 
@@ -146,8 +169,8 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 static int qsort_comp(const void *a, const void *b)
 {
 	// cast to our data type
-	new_obj_t *new_a = (new_obj_t *)a;
-	new_obj_t *new_b = (new_obj_t *)b;
+	new_obj_t *new_a = *(new_obj_t **)a;
+	new_obj_t *new_b = *(new_obj_t **)b;
 	// assceding sort by cid then id
 	// using the shortcut
 	if (new_a->content->cid != new_b->content->cid) {
@@ -165,7 +188,7 @@ static void collect_obj(new_obj_t *obj, generic_list_t *copy_news_list)
 			place_obj_t *place = (place_obj_t *)obj->content->list[i].rp_struct;
 			new_obj_t *child = place->new_obj;
 			if (!is_duplicate(copy_news_list, child->name)) {
-				generic_add_item(copy_news_list, child);
+				generic_add_item(copy_news_list, &child);
 				collect_obj(child, copy_news_list);
 			}
 		}
@@ -178,7 +201,7 @@ static int is_duplicate(generic_list_t *objs, char *name)
 	// (duplicate) i call this function when i add a new element.
 
 	for (int i = 0; i < objs->count; ++i) {
-		new_obj_t *obj = get_item_at_index(objs, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(objs, i);
 		if (strcmp(obj->name, name) == 0) {
 			return 1;
 		}

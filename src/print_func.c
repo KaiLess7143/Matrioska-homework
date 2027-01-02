@@ -47,10 +47,11 @@ void print_rect_success(const char *name, const int id)
 void print_info_new_obj_details(const char *name, const int *id, const int *cid,
 								const long *W, const long *H,
 								const int *elements, const int shared,
-								const int rects) // share its not complete
+								const long rects) // share its not complete
 {
-	printf("%s id %d content %d frame %ld %ld elements %d shared %d rects %d\n",
-		   name, *id, *cid, *W, *H, *elements, shared, rects);
+	printf(
+		"%s id %d content %d frame %ld %ld elements %d shared %d rects %ld\n",
+		name, *id, *cid, *W, *H, *elements, shared, rects);
 }
 
 void print_info_rect_details(const rect_obj_t *rect, const int K)
@@ -67,19 +68,19 @@ void print_info_place_details(const place_obj_t *place, const int K)
 		   *place->rows, *place->px, *place->py);
 }
 
-void print_world_success(const char *name, const long *Px, const long *Py)
+void print_world_success(const char *name, const long *PX, const long *PY)
 {
-	printf("World %s period %ld %ld\n", name, *Px, *Py);
+	printf("World %s period %ld %ld\n", name, *PX, *PY);
 }
 
-void print_probe_success(const int col, const int tx, const int ty,
+void print_probe_success(const int col, const long tx, const long ty,
 						 const generic_list_t *path_output)
 {
 	// road is not done
 	if (col == 0) {
 		printf("0\n");
 	} else {
-		printf("%d tile %d %d ", col, tx, ty);
+		printf("%d tile %ld %ld ", col, tx, ty);
 		for (int i = 0; i < path_output->count; ++i) {
 			char *s = *(char **)get_item_at_index(path_output, i);
 			if (i != (path_output->count - 1)) {
@@ -101,9 +102,9 @@ void print_invalid_reference(void)
 	printf("Invalid reference\n");
 }
 
-void print_overlap(const char K)
+void print_overlap(const int K)
 {
-	printf("Overlap with %c\n", K);
+	printf("Overlap with %d\n", K);
 }
 
 void print_place_success(const char *name, const int id)
@@ -121,9 +122,9 @@ void print_error_on_file_oppening(char *file)
 	printf("Cannot open %s\n", file);
 }
 
-void print_render_success(char *file, int w, int h)
+void print_render_success(char *file, long w, long h)
 {
-	printf("Rendered %d x %d to %s\n", w, h, file);
+	printf("Rendered %ld x %ld to %s\n", w, h, file);
 }
 
 void print_copy_success(char *name, int id, int cid)
@@ -168,4 +169,19 @@ void print_invalid_file(void)
 void print_load_success(int n, int m, char *name)
 {
 	printf("Loaded %d definitions, %d contents from %s\n", n, m, name);
+}
+
+void print_id_not_found(long id)
+{
+	printf("Not found: %ld\n", id);
+}
+
+void print_peek_sucess(char *name, int id, int cid, long W, long H, int n,
+					   char **elements)
+{
+	printf("%s id %d content %d frame %ld %ld elements %d\n", name, id, cid, W,
+		   H, n);
+	for (int i = 0; i < n; ++i) {
+		printf("%s\n", elements[i]);
+	}
 }

@@ -31,9 +31,25 @@ char run_shallow(input_data_t *input_data, generic_list_t *news_list)
 	content->cid = id;
 	copy_new_content(src_obj->content, content);
 
-	new_obj_t copy_obj = {input_data->param_list[1], id, content};
+	new_obj_t *copy_obj = malloc(sizeof(new_obj_t));
+	if (!copy_obj) {
+		remove_name_from_the_list(name_list, (char *)input_data->param_list[1]);
+		print_unknow_err("run_shallow");
+		free_input_data(input_data);
+		free(content->list);
+		free(content->place_fingerprints_list);
+		free(content->W);
+		free(content->H);
+		free(content);
+		return '1';
+	}
+	copy_obj->name = input_data->param_list[1];
+	copy_obj->id = id;
+	copy_obj->content = content;
+
 	if (generic_add_item(news_list, &copy_obj)) {
 		// fallback in case of error
+		free(copy_obj);
 		remove_name_from_the_list(name_list, (char *)input_data->param_list[1]);
 		print_unknow_err("run_shallow");
 		free_input_data(input_data);

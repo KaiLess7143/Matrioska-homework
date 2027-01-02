@@ -13,9 +13,9 @@ static char add_fingerprint_to_list(new_obj_t *obj, long *stx, long *sty,
 
 static char add_place_to_list(place_obj_t *place_obj, new_obj_t *obj);
 
-static char is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
-						 long *our_start_x, long *our_start_y, long *our_end_x,
-						 long *our_end_y);
+static int is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
+						long *our_start_x, long *our_start_y, long *our_end_x,
+						long *our_end_y);
 
 static void rotate_frame(long *W, long *H, long *o);
 
@@ -96,9 +96,9 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 	}
 
 	// 5. print out of frame
-	//  the formula is: 𝑊 × 𝐻: 𝑥 ≥ 0, 𝑦 ≥ 0, 𝑥 + (cols − 1) ⋅ 𝑝𝑥 + 𝑤′ ≤ 𝑊 și 𝑦 +
+	//  formula is: 𝑊 × 𝐻: 𝑥 ≥ 0, 𝑦 ≥ 0, 𝑥 + (cols − 1) ⋅ 𝑝𝑥 + 𝑤′ ≤ 𝑊 și 𝑦 +
 	//  (rows − 1) ⋅ 𝑝𝑦 + ℎ′ ≤ 𝐻 this could exceed the so we cand arrange the
-	//  terms and get to this: (cols -1) * px <= W - x - w' <=> cols - 1 <= newW
+	//  terms and get to: (cols -1) * px <= W - x - w' <=> cols - 1 <= newW
 	//  / px (same for H), we applied this when px , py != 0 si cols si rows !=
 	//  1 (when we have the long form )
 	if (!(*place_x >= 0 && *place_y >= 0)) {
@@ -141,11 +141,11 @@ char run_place(input_data_t *input_data, generic_list_t *news_list)
 	// last check before ok need to check overlap
 	// going to check the list of fingerprints in the parent new_object
 
-	char is_overlap = is_overlap_f(parent_obj->content->place_fingerprints_list,
-								   parent_obj->content->plf_count, place_x,
-								   place_y, &end_x, &end_y);
+	int is_overlap = is_overlap_f(parent_obj->content->place_fingerprints_list,
+								  parent_obj->content->plf_count, place_x,
+								  place_y, &end_x, &end_y);
 
-	if (is_overlap != '0') {
+	if (is_overlap != 0) {
 		print_overlap(is_overlap);
 		free_input_data(input_data);
 		return '2';
@@ -280,9 +280,9 @@ static char add_place_to_list(place_obj_t *place_obj, new_obj_t *obj)
 	return '0';
 }
 
-static char is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
-						 long *our_start_x, long *our_start_y, long *our_end_x,
-						 long *our_end_y)
+static int is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
+						long *our_start_x, long *our_start_y, long *our_end_x,
+						long *our_end_y)
 {
 	// if overlap the function need to return K (basically the id) cuz id
 	// strat from 1 we can still return zero if not
@@ -290,7 +290,7 @@ static char is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
 		// need to check that the new coord does not overlap with none of
 		// the actual ones, this means:  our_start_x / y needs to be bigger
 		// than the i_end_x / y , or our_end_x / y needs to be smaller than
-		// the the i_start_x / y. Doing this for all of the them should
+		// the i_start_x / y. Doing this for all of the them should
 		// guaranteed no overlap
 
 		// our_x_start is x same for y, the end are already calculated
@@ -301,10 +301,10 @@ static char is_overlap_f(place_fingerprints_t *plf_list, int plf_count,
 
 		if (!((*our_start_x >= i_end_x) || (*our_end_x <= i_start_x) ||
 			  (*our_start_y >= i_end_y) || (*our_end_y <= i_start_y))) {
-			return plf_list[i].place_id;
+			return (i + 1);
 		}
 	}
-	return '0';
+	return 0;
 }
 
 static new_obj_t *find_name_in_news_list(char *name, generic_list_t *news_list)
@@ -312,7 +312,7 @@ static new_obj_t *find_name_in_news_list(char *name, generic_list_t *news_list)
 	// return the obj if it found it or NULL if doesnt exist
 	new_obj_t *obj = NULL;
 	for (int i = 0; i < news_list->count; ++i) {
-		obj = (new_obj_t *)get_item_at_index(news_list, i);
+		obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		if (obj) { // fallback in case of obj being null
 			if (strcmp(name, obj->name) == 0) {
 				return obj;

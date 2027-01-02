@@ -10,7 +10,7 @@ void start_reading()
 {
 	char BUFF[1030];
 	dependencies_t DEP = get_dependencies();
-	while (fgets(BUFF, sizeof(BUFF), stdin) != NULL) {
+	while (fgets(BUFF, sizeof(BUFF), stdin)) {
 		input_data_t input_data = process_string(BUFF); // process string
 
 		if (input_data.lenght == -1) { // the call for EXIT

@@ -13,7 +13,11 @@
 
 static char load_fail(FILE *file, generic_list_t *tmp_news,
 					  generic_list_t *tmp_contents, generic_list_t *tmp_cids,
-					  input_data_t *input_data);
+					  input_data_t *input_data, rect_obj_t *pending_rect,
+					  place_obj_t *pending_place);
+
+char read_antent(char *file_type, int32_t *N, int32_t *M, int32_t *next_id,
+				 int32_t *world_id, long *px, long *py, FILE *file);
 
 char run_load(input_data_t *input_data, generic_list_t *news_list,
 			  world_t *WORLD, dependencies_t *DEP)
@@ -31,16 +35,8 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 	int32_t N = 0, M = 0, next_id = 1, world_id = 0;
 	long px = 0, py = 0;
 
-	if (fread(file_type, sizeof(char), 4, file) != 4 ||
-		memcmp(file_type, "MTR2", 4) != 0 ||
-		fread(&N, sizeof(int32_t), 1, file) != 1 ||
-		fread(&M, sizeof(int32_t), 1, file) != 1 ||
-		fread(&next_id, sizeof(int32_t), 1, file) != 1 ||
-		fread(&world_id, sizeof(int32_t), 1, file) != 1 ||
-		fread(&px, sizeof(long), 1, file) != 1 ||
-		fread(&py, sizeof(long), 1, file) != 1) {
-		print_invalid_file();
-		fclose(file);
+	if (read_antent(file_type, &N, &M, &next_id, &world_id, &px, &py, file) ==
+		'2') {
 		free_input_data(input_data);
 		return '2';
 	}
@@ -60,7 +56,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 			fread(&offset, sizeof(int32_t), 1, file) != 1) {
 			print_invalid_file();
 			return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-							 input_data);
+							 input_data, NULL, NULL);
 		}
 		new_obj_t *obj = calloc(1, sizeof(new_obj_t));
 		obj->id = id;
@@ -74,7 +70,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 			fread(&offset, sizeof(int32_t), 1, file) != 1) {
 			print_invalid_file();
 			return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-							 input_data);
+							 input_data, NULL, NULL);
 		}
 		new_content_t *c = calloc(1, sizeof(new_content_t));
 		c->cid = cid;
@@ -89,7 +85,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 			fread(&name_len, sizeof(int32_t), 1, file) != 1 || name_len <= 0) {
 			print_invalid_file();
 			return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-							 input_data);
+							 input_data, NULL, NULL);
 		}
 
 		obj->name = malloc(name_len);
@@ -99,7 +95,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 			obj->name[name_len - 1] != '\0') {
 			print_invalid_file();
 			return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-							 input_data);
+							 input_data, NULL, NULL);
 		}
 		generic_add_item(&tmp_cids, &cid);
 	}
@@ -117,11 +113,11 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 			c->list_count < 0) {
 			print_invalid_file();
 			return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-							 input_data);
+							 input_data, NULL, NULL);
 		}
 
 		c->list = c->list_count > 0
-					  ? malloc(sizeof(rect_place_list_t) * c->list_count)
+					  ? calloc(c->list_count, sizeof(rect_place_list_t))
 					  : NULL;
 
 		for (int j = 0; j < c->list_count; ++j) {
@@ -129,7 +125,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 			if (fread(&type, sizeof(uint8_t), 1, file) != 1) {
 				print_invalid_file();
 				return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-								 input_data);
+								 input_data, NULL, NULL);
 			}
 
 			if (type == 1) {
@@ -138,19 +134,19 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 				rect->y = malloc(sizeof(long));
 				rect->w = malloc(sizeof(long));
 				rect->h = malloc(sizeof(long));
-				rect->col = malloc(sizeof(char));
-				uint8_t col = 0;
+				rect->col = malloc(sizeof(long));
+				long col = 0;
 
 				if (fread(rect->x, sizeof(long), 1, file) != 1 ||
 					fread(rect->y, sizeof(long), 1, file) != 1 ||
 					fread(rect->w, sizeof(long), 1, file) != 1 ||
 					fread(rect->h, sizeof(long), 1, file) != 1 ||
-					fread(&col, sizeof(uint8_t), 1, file) != 1) {
+					fread(&col, sizeof(char), 1, file) != 1) {
 					print_invalid_file();
 					return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-									 input_data);
+									 input_data, rect, NULL);
 				}
-				*rect->col = (char)col;
+				*rect->col = (long)col;
 				c->list[j].is_rect = '1';
 				c->list[j].rp_struct = rect;
 			} else if (type == 2) {
@@ -159,9 +155,9 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 				uint8_t o = 0;
 				place->x = malloc(sizeof(long));
 				place->y = malloc(sizeof(long));
-				place->o = malloc(sizeof(char));
-				place->cols = malloc(sizeof(int));
-				place->rows = malloc(sizeof(int));
+				place->o = malloc(sizeof(long));
+				place->cols = malloc(sizeof(long));
+				place->rows = malloc(sizeof(long));
 				place->px = malloc(sizeof(long));
 				place->py = malloc(sizeof(long));
 				if (fread(&comp_id, sizeof(int32_t), 1, file) != 1 ||
@@ -174,7 +170,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 					fread(place->py, sizeof(long), 1, file) != 1) {
 					print_invalid_file();
 					return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-									 input_data);
+									 input_data, NULL, place);
 				}
 				*place->o = (char)o;
 				*place->cols = cols;
@@ -193,7 +189,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 				if (!ref) {
 					print_invalid_file();
 					return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-									 input_data);
+									 input_data, NULL, place);
 				}
 				place->new_obj = ref;
 
@@ -202,7 +198,7 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 			} else {
 				print_invalid_file();
 				return load_fail(file, &tmp_news, &tmp_contents, &tmp_cids,
-								 input_data);
+								 input_data, NULL, NULL);
 			}
 		}
 	}
@@ -224,13 +220,11 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 		}
 		if (!matched) {
 			print_invalid_file();
-			generic_free_list(&tmp_news);
-			generic_free_list(&tmp_contents);
-			generic_free_list(&tmp_cids);
-			free_input_data(input_data);
-			return '2';
+			return load_fail(NULL, &tmp_news, &tmp_contents, &tmp_cids,
+							 input_data, NULL, NULL);
 		}
 		obj->content = matched;
+		matched->shared++;
 	}
 
 	// Calculate end_x, end_y and rebuild fingerprints for all PLACE entries
@@ -285,27 +279,33 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 
 	// Replace current state
 	FREE_ALL(DEP->lists);
+	generic_init_list(news_list, sizeof(new_obj_t *));
+	name_list_t *name_list = init_name_list(); // change also the name list
 	for (int i = 0; i < N; ++i) {
 		new_obj_t *obj = *(new_obj_t **)get_item_at_index(&tmp_news, i);
-		generic_add_item(news_list, obj);
+		generic_add_item(news_list, &obj);
+		add_name_to_list(name_list, obj->name);
 	}
 
 	// Restore WORLD
 	WORLD->obj = NULL;
+	WORLD->name = NULL;
 	WORLD->Px = 0;
 	WORLD->Py = 0;
 	if (world_id != 0) {
 		for (int i = 0; i < news_list->count; ++i) {
-			new_obj_t *obj = get_item_at_index(news_list, i);
+			new_obj_t *obj = *(new_obj_t **)get_item_at_index(news_list, i);
 			if (obj->id == world_id) {
 				WORLD->obj = obj;
 				WORLD->Px = px;
+				WORLD->name = obj->name;
 				WORLD->Py = py;
 				break;
 			}
 		}
 	}
-	get_new_id((next_id - 1)); // we init the new with the last id
+	get_new_id(next_id == 1 ? -1 : (next_id - 1));
+	// we init the new with the last id
 	print_load_success(N, M, filename);
 	generic_free_list(&tmp_news);
 	generic_free_list(&tmp_contents);
@@ -316,12 +316,92 @@ char run_load(input_data_t *input_data, generic_list_t *news_list,
 
 static char load_fail(FILE *file, generic_list_t *tmp_news,
 					  generic_list_t *tmp_contents, generic_list_t *tmp_cids,
-					  input_data_t *input_data)
+					  input_data_t *input_data, rect_obj_t *pending_rect,
+					  place_obj_t *pending_place)
 {
+	if (pending_rect) {
+		free(pending_rect->x);
+		free(pending_rect->y);
+		free(pending_rect->w);
+		free(pending_rect->h);
+		free(pending_rect->col);
+		free(pending_rect);
+	}
+	if (pending_place) {
+		free(pending_place->x);
+		free(pending_place->y);
+		free(pending_place->o);
+		free(pending_place->cols);
+		free(pending_place->rows);
+		free(pending_place->px);
+		free(pending_place->py);
+		free(pending_place);
+	}
+
+	for (int i = 0; i < tmp_news->count; ++i) {
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(tmp_news, i);
+		free(obj->name);
+		free(obj);
+	}
+	for (int i = 0; i < tmp_contents->count; ++i) {
+		new_content_t *c =
+			*(new_content_t **)get_item_at_index(tmp_contents, i);
+		for (int j = 0; j < c->list_count; ++j) {
+			if (!c->list || !c->list[j].rp_struct) {
+				break;
+			}
+			if (c->list[j].is_rect == '1') {
+				rect_obj_t *r = c->list[j].rp_struct;
+				free(r->x);
+				free(r->y);
+				free(r->w);
+				free(r->h);
+				free(r->col);
+				free(r);
+			} else {
+				place_obj_t *p = c->list[j].rp_struct;
+				free(p->x);
+				free(p->y);
+				free(p->o);
+				free(p->cols);
+				free(p->rows);
+				free(p->px);
+				free(p->py);
+				free(p);
+			}
+		}
+		free(c->list);
+		free(c->W);
+		free(c->H);
+		free(c);
+	}
+
 	generic_free_list(tmp_news);
 	generic_free_list(tmp_contents);
 	generic_free_list(tmp_cids);
-	fclose(file);
+	if (file) {
+		fclose(file);
+	}
 	free_input_data(input_data);
 	return '2';
+}
+
+char read_antent(char *file_type, int32_t *N, int32_t *M, int32_t *next_id,
+				 int32_t *world_id, long *px, long *py, FILE *file)
+{
+
+	if (fread(file_type, sizeof(char), 4, file) != 4 ||
+		memcmp(file_type, "MTR2", 4) != 0 ||
+		fread(N, sizeof(int32_t), 1, file) != 1 ||
+		fread(M, sizeof(int32_t), 1, file) != 1 ||
+		fread(next_id, sizeof(int32_t), 1, file) != 1 ||
+		fread(world_id, sizeof(int32_t), 1, file) != 1 ||
+		fread(px, sizeof(long), 1, file) != 1 ||
+		fread(py, sizeof(long), 1, file) != 1) {
+		print_invalid_file();
+		fclose(file);
+		return '2';
+	}
+
+	return '0';
 }

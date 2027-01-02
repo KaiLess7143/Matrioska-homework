@@ -28,19 +28,29 @@ char run_alias(input_data_t *input_data, generic_list_t *news_list)
 	int id = get_new_id(0);
 	// now added to the news_list we can bypass the news_create functions by
 	// adding directly to the list
-	new_obj_t alias_new = {input_data->param_list[1], id, src_obj->content};
+	new_obj_t *alias_new = malloc(sizeof(new_obj_t));
+	if (!alias_new) {
+		remove_name_from_the_list(name_list, (char *)input_data->param_list[1]);
+		print_unknow_err("run_alias");
+		free_input_data(input_data);
+		return '1';
+	}
+	alias_new->name = input_data->param_list[1];
+	alias_new->id = id;
+	alias_new->content = src_obj->content;
 
 	src_obj->content->shared++; // increse the share
 
 	if (generic_add_item(news_list, &alias_new)) {
 		// fallback in case of error
 		src_obj->content->shared--;
+		free(alias_new);
 		remove_name_from_the_list(name_list, (char *)input_data->param_list[1]);
 		print_unknow_err("run_alias");
 		free_input_data(input_data);
 		return '1';
 	}
-	print_copy_success(alias_new.name, alias_new.id, alias_new.content->cid);
+	print_copy_success(alias_new->name, alias_new->id, alias_new->content->cid);
 	free(input_data->param_list[0]);
 	// just the source name the alias name is transfer
 	return '0';
@@ -51,7 +61,7 @@ new_obj_t *alias_shallow_deep_check_for_error(generic_list_t *news_list,
 {
 	new_obj_t *src_obj = NULL;
 	for (int i = 0; i < news_list->count; ++i) {
-		new_obj_t *obj = (new_obj_t *)get_item_at_index(news_list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		if (strcmp((char *)input_data->param_list[0], obj->name) == 0) {
 			src_obj = obj;
 			break;
@@ -66,7 +76,7 @@ new_obj_t *alias_shallow_deep_check_for_error(generic_list_t *news_list,
 
 	// 2. check the alias name is unique
 	for (int i = 0; i < news_list->count; ++i) {
-		new_obj_t *obj = (new_obj_t *)get_item_at_index(news_list, i);
+		new_obj_t *obj = *(new_obj_t **)get_item_at_index(news_list, i);
 		if (strcmp((char *)input_data->param_list[1], obj->name) == 0) {
 			print_name_taken((char *)input_data->param_list[1]);
 			free_input_data(input_data);
