@@ -1,0 +1,11 @@
+matrioska
+*.mtr
+*.mtw
+*.out
+*.valgrind
+*.result.json
+*.error
+__pycache__/
+.checkpatch-camelcase.*
+tasks/matrioska/tests/*/env/out/
+EOF
