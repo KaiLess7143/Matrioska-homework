@@ -6,7 +6,7 @@
 
 //---------------Helper functions------------
 
-int get_new_id(void);
+int get_new_id(int is_load);
 void *init_name_list();
 static new_obj_t init_new(char *name, long *W, long *H, name_list_t *name_list);
 void free_new_obj(new_obj_t *obj);
@@ -85,9 +85,14 @@ char run_new(input_data_t *input_data, generic_list_t *news_list)
 }
 
 // private function to get unique id
-int get_new_id(void)
+int get_new_id(int is_load)
 {
+
 	static int new_id = 0;
+	if (is_load != 0) {
+		new_id =
+			is_load; // if it zero act normal if it not zero it is the next id
+	}
 	new_id++;
 	return new_id;
 }
@@ -134,7 +139,7 @@ static new_obj_t init_new(char *name, long *W, long *H, name_list_t *name_list)
 		}
 
 		// get id
-		int id = get_new_id();
+		int id = get_new_id(0);
 
 		content->list = NULL;
 		content->W = W;

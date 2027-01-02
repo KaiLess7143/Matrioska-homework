@@ -25,7 +25,7 @@ char run_alias(input_data_t *input_data, generic_list_t *news_list)
 		free_input_data(input_data);
 		return '1';
 	}
-	int id = get_new_id();
+	int id = get_new_id(0);
 	// now added to the news_list we can bypass the news_create functions by
 	// adding directly to the list
 	new_obj_t alias_new = {input_data->param_list[1], id, src_obj->content};

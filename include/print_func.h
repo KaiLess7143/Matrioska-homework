@@ -73,4 +73,8 @@ void print_def_in_use(void);
 void print_drop_success(char *name, int cid, int is_shared);
 
 void print_save_success(int N, int M, char *file);
+
+void print_invalid_file(void);
+
+void print_load_success(int n, int m, char *name);
 #endif

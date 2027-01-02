@@ -80,7 +80,7 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 		add_name_to_list(names, gen_name);
 
 		// copy content as in shallow
-		int id = get_new_id();
+		int id = get_new_id(0);
 		new_content_t *copy_content = malloc(sizeof(new_content_t));
 		copy_content->cid = id;
 		copy_new_content(obj->content, copy_content);
@@ -113,7 +113,7 @@ char run_deep(input_data_t *input_data, generic_list_t *news_list)
 
 	// same code but for the main copy of src
 	add_name_to_list(names, new_base);
-	int src_id = get_new_id();
+	int src_id = get_new_id(0);
 	new_content_t *src_copy_content = malloc(sizeof(new_content_t));
 	src_copy_content->cid = src_id;
 	copy_new_content(src_obj->content, src_copy_content);

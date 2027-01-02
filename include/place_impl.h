@@ -29,4 +29,7 @@ char run_drop(input_data_t *input_data, generic_list_t *news_list,
 
 char run_save(input_data_t *input_data, generic_list_t *news_list,
 			  world_t *WORLD);
+
+char run_load(input_data_t *input_data, generic_list_t *news_list,
+			  world_t *WORLD, dependencies_t *DEP);
 #endif

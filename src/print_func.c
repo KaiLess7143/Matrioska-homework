@@ -159,3 +159,13 @@ void print_save_success(int N, int M, char *file)
 {
 	printf("Saved %d definitions, %d contents to %s\n", N, M, file);
 }
+
+void print_invalid_file(void)
+{
+	printf("Invalid file\n");
+}
+
+void print_load_success(int n, int m, char *name)
+{
+	printf("Loaded %d definitions, %d contents from %s\n", n, m, name);
+}

@@ -31,7 +31,7 @@ void free_news_pointer_list(
 
 char run_new(input_data_t *input_data, generic_list_t *news_list);
 
-int get_new_id(void);
+int get_new_id(int is_load);
 
 void *init_name_list();
 

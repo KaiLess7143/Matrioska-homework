@@ -24,7 +24,7 @@ char run_shallow(input_data_t *input_data, generic_list_t *news_list)
 		free_input_data(input_data);
 		return '1';
 	}
-	int id = get_new_id();
+	int id = get_new_id(0);
 
 	// now make a copy of the content
 	new_content_t *content = malloc(sizeof(new_content_t));
