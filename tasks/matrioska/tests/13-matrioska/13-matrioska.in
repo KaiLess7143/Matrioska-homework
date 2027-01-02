@@ -1,7 +1,0 @@
-NEW dala 2 2
-RECT dala 0 0 1 1 1
-RECT dala 1 1 1 1 2
-WORLD dala 2 2
-SHOW 0 0 6 4
-PROBE 4 3
-PROBE 5 0

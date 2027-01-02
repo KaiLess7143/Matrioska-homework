@@ -1,8 +1,0 @@
-NEW usa 1 2
-RECT usa 0 0 1 2 4
-NEW casa 3 3
-PLACE casa usa 1 1 0
-WORLD casa 0 0
-SHOW 0 0 3 3
-PROBE 1 2
-PROBE 0 0

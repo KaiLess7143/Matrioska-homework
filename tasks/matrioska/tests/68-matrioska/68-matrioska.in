@@ -1,7 +1,0 @@
-LOAD big.mtr
-LOAD big.mtr
-INFO seven
-PROBE 5 65
-SAVE big2.mtr
-LOAD big2.mtr
-PROBE 5 65

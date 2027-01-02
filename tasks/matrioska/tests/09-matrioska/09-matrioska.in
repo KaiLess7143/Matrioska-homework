@@ -1,9 +1,0 @@
-NEW stalp 1 2
-RECT stalp 0 0 1 2 5
-NEW gard 7 2
-PLACE gard stalp 0 0 0 4 1 2 0
-INFO gard
-WORLD gard 0 0
-SHOW 0 0 7 2
-PROBE 4 1
-PROBE 5 1

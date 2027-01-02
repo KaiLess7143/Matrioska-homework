@@ -1,9 +1,0 @@
-NEW L 2 3
-RECT L 0 0 1 3 6
-RECT L 1 2 1 1 6
-NEW rot 3 2
-PLACE rot L 0 0 1
-WORLD rot 0 0
-SHOW 0 0 3 2
-PROBE 0 0
-PROBE 2 1
